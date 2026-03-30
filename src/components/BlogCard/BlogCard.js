@@ -1,6 +1,7 @@
 import Thumbnail from "../Thumbnail/Thumbnail";
 import "./blogcard.css";
 import Link from "next/link";
+import { generateBlogUrlFromBlog, getCategoryName } from "@/utils/slugify";
 
 export default function BlogCard({ blog, featured = false, popular = false }) {
   // Format date function
@@ -34,14 +35,15 @@ export default function BlogCard({ blog, featured = false, popular = false }) {
 
   const previewText = getPlainTextPreview(blog.content, 120);
   const readTime = getReadTime(blog.content);
-  const blogDate = formatDate(blog.createdAt);
+  const blogDate = formatDate(blog.publishedAt || blog.createdAt);
+  const imageUrl = blog.image || blog.thumbnail || "";
 
   return (
     <article className={`blog-card ${featured ? "featured-card" : ""} ${popular ? "popular-card" : ""}`}>
-      <Link href={`/blog/${blog.category?.slug}/${blog.slug}`}>
+      <Link href={generateBlogUrlFromBlog(blog)}>
         {/* Thumbnail Section */}
         <div className="blog-card-thumbnail">
-          <Thumbnail title={blog.title} />
+          <Thumbnail title={blog.title} imageUrl={imageUrl} />
           {featured && (
             <span className="featured-badge">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
@@ -66,7 +68,7 @@ export default function BlogCard({ blog, featured = false, popular = false }) {
           {blog.category && (
             <div className="blog-category">
               <span className="category-tag">
-                {blog.category.name}
+                {getCategoryName(blog.category)}
               </span>
             </div>
           )}

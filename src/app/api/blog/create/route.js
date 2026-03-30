@@ -43,22 +43,16 @@ export async function POST(request) {
       title,
       content,
       slug,
-      category: categoryId,
+      category: category.name,
       thumbnail: thumbnail || "/thumbnail/template.png",
+      author: "Milan Soni",
     });
-    
-    // Populate category for response
-    const populatedBlog = await Blog.findById(blog._id).populate('category');
     
     return NextResponse.json({
       success: true,
       blog: {
-        ...populatedBlog.toObject(),
-        _id: populatedBlog._id.toString(),
-        category: populatedBlog.category ? {
-          ...populatedBlog.category.toObject(),
-          _id: populatedBlog.category._id.toString()
-        } : null
+        ...blog.toObject(),
+        _id: blog._id.toString(),
       },
       url: `/blog/${category.slug}/${slug}`
     }, { status: 201 });

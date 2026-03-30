@@ -1,9 +1,12 @@
 import { notFound } from "next/navigation";
+import Link from "next/link";
+import Image from "next/image";
 import connectDB from "@/lib/mongodb";
 import Blog from "@/models/Blog";
 import Category from "@/models/Category";
 import BlogCard from "@/components/BlogCard/BlogCard";
 import { Suspense } from "react";
+import { generateBlogUrlFromBlog } from "@/utils/slugify";
 import "./category-page.css";
 
 // Loading skeleton component
@@ -28,13 +31,12 @@ async function getCategoryPosts(categorySlug, page = 1, limit = 12) {
   const skip = (page - 1) * limit;
   
   const [blogs, totalBlogs] = await Promise.all([
-    Blog.find({ category: category._id })
+    Blog.find({ category: category.name })
       .sort({ createdAt: -1 })
-      .populate("category")
       .skip(skip)
       .limit(limit)
       .lean(),
-    Blog.countDocuments({ category: category._id })
+    Blog.countDocuments({ category: category.name })
   ]);
 
   const totalPages = Math.ceil(totalBlogs / limit);
@@ -62,18 +64,18 @@ export async function generateMetadata({ params }) {
     };
   }
   
-  const baseUrl = process.env.BASE_URL || "https://blog.ezydigital.in";
+  const baseUrl = process.env.BASE_URL || "https://news.ezydigital.in";
   
   return {
-    title: `${categoryData.name} - Ezy Digital Blog | Expert Insights & Tips`,
-    description: `Explore all ${categoryData.name} articles on Ezy Digital Blog. Get expert insights, practical tips, and strategies about ${categoryData.name} for business growth.`,
-    keywords: `${categoryData.name}, ${categoryData.name} blog, ${categoryData.name} articles, digital marketing, SEO tips, business growth`,
+    title: `${categoryData.name} News - Ezy News`,
+    description: `Explore the latest ${categoryData.name} news, explainers, and headlines on Ezy News.`,
+    keywords: `${categoryData.name} news, latest ${categoryData.name} headlines, ${categoryData.name} updates, Ezy News`,
     metadataBase: new URL(baseUrl),
     openGraph: {
-      title: `${categoryData.name} - Ezy Digital Blog`,
-      description: `Explore all ${categoryData.name} articles. Get expert insights and strategies for business growth.`,
+      title: `${categoryData.name} - Ezy News`,
+      description: `Explore the latest ${categoryData.name} news, explainers, and headlines on Ezy News.`,
       url: `${baseUrl}/category/${slug}`,
-      siteName: "Ezy Digital Blog",
+      siteName: "Ezy News",
       images: [
         {
           url: categoryData.thumbnail || "/thumbnail/category.png",
@@ -87,8 +89,8 @@ export async function generateMetadata({ params }) {
     },
     twitter: {
       card: "summary_large_image",
-      title: `${categoryData.name} - Ezy Digital Blog`,
-      description: `Explore all ${categoryData.name} articles. Get expert insights and strategies.`,
+      title: `${categoryData.name} - Ezy News`,
+      description: `Explore the latest ${categoryData.name} headlines and updates on Ezy News.`,
       images: [categoryData.thumbnail || "/thumbnail/category.png"],
       creator: "@ezydigital",
     },
@@ -122,18 +124,18 @@ export default async function CategoryPage({ params, searchParams }) {
   }
 
   const { category: categoryData, blogs, totalBlogs, totalPages, currentPage: page } = data;
-  const baseUrl = process.env.BASE_URL || "https://blog.ezydigital.in";
+  const baseUrl = process.env.BASE_URL || "https://news.ezydigital.in";
 
   // JSON-LD Schema for Category Page
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "CollectionPage",
-    "name": `${categoryData.name} - Ezy Digital Blog`,
-    "description": `Explore all ${categoryData.name} articles on Ezy Digital Blog`,
+    "name": `${categoryData.name} - Ezy News`,
+    "description": `Explore the latest ${categoryData.name} stories on Ezy News`,
     "url": `${baseUrl}/category/${slug}`,
     "isPartOf": {
       "@type": "WebSite",
-      "name": "Ezy Digital Blog",
+      "name": "Ezy News",
       "url": baseUrl
     },
     "mainEntity": {
@@ -141,7 +143,7 @@ export default async function CategoryPage({ params, searchParams }) {
       "itemListElement": blogs.map((blog, index) => ({
         "@type": "ListItem",
         "position": index + 1,
-        "url": `${baseUrl}/blog/${blog.slug}`,
+        "url": `${baseUrl}${generateBlogUrlFromBlog(blog)}`,
         "name": blog.title
       }))
     }
@@ -161,16 +163,19 @@ export default async function CategoryPage({ params, searchParams }) {
           <div className="container">
             <div className="category-hero-content">
               <div className="category-hero-image">
-                <img 
-                  src={categoryData.thumbnail || "/thumbnail/category.png"} 
+                <Image
+                  src={categoryData.thumbnail || "/thumbnail/category.png"}
                   alt={categoryData.name}
-                  loading="eager"
+                  width={200}
+                  height={200}
+                  priority
+                  sizes="200px"
                 />
               </div>
               <div className="category-hero-info">
                 <h1 className="category-hero-title">{categoryData.name}</h1>
                 <p className="category-hero-description">
-                  Explore all {categoryData.name} articles. Get expert insights, tips, and strategies to grow your knowledge.
+                  Explore the latest {categoryData.name} stories, quick updates, and readable explainers in one place.
                 </p>
                 <div className="category-stats">
                   <span className="stat-badge">
@@ -276,7 +281,7 @@ export default async function CategoryPage({ params, searchParams }) {
                 </svg>
                 <h3>No Articles Yet</h3>
                 <p>Check back soon for new {categoryData.name} articles!</p>
-                <a href="/" className="btn-primary">Browse Other Categories</a>
+                <Link href="/" className="btn-primary">Browse Other Categories</Link>
               </div>
             )}
           </div>

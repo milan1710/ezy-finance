@@ -1,9 +1,13 @@
 import { notFound } from "next/navigation";
+import Link from "next/link";
 import connectDB from "@/lib/mongodb";
 import Blog from "@/models/Blog";
 import BlogCard from "@/components/BlogCard/BlogCard";
 import Thumbnail from "@/components/Thumbnail/Thumbnail";
+import ShareButtons from "@/components/ShareButtons/ShareButtons";
 import { Suspense } from "react";
+import { AUTHOR_NAME, AUTHOR_EMAIL } from "@/lib/config";
+import { generateBlogUrlFromBlog, getCategoryName, getCategorySlug } from "@/utils/slugify";
 import "./blog-detail.css";
 
 // Loading skeleton component
@@ -18,27 +22,23 @@ function LoadingSkeleton() {
 
 async function getBlog(category, slug) {
   await connectDB();
-  const blog = await Blog.findOne({ slug })
-    .populate("category")
-    .lean();
-  
+  const blog = await Blog.findOne({ slug }).lean();
+
   return blog ? JSON.parse(JSON.stringify(blog)) : null;
 }
 
-// ✅ FIXED: Get only 3 latest blogs from the same category (excluding current blog)
-async function getRelatedBlogs(currentBlogId, categoryId) {
-  if (!categoryId) return [];
-  
+async function getRelatedBlogs(currentBlogId, categoryName) {
+  if (!categoryName) return [];
+
   await connectDB();
-  const related = await Blog.find({ 
-    _id: { $ne: currentBlogId },  // Exclude current blog
-    category: categoryId           // Same category only
+  const related = await Blog.find({
+    _id: { $ne: currentBlogId },
+    category: categoryName,
   })
-    .sort({ createdAt: -1 })       // Latest first
-    .limit(3)                      // Only 3 blogs
-    .populate("category")
+    .sort({ publishedAt: -1, createdAt: -1 })
+    .limit(3)
     .lean();
-  
+
   return JSON.parse(JSON.stringify(related));
 }
 
@@ -49,6 +49,25 @@ function extractText(html, maxLength = 160) {
   return plainText.length > maxLength 
     ? plainText.substring(0, maxLength) + "..." 
     : plainText;
+}
+
+function injectInternalLinks(content, blog, relatedBlogs = []) {
+  const links = [
+    `<a href="https://news.ezydigital.in/">latest breaking news</a>`,
+    `<a href="https://news.ezydigital.in/category/${getCategorySlug(blog.category)}">${getCategoryName(blog.category)} news section</a>`,
+    ...relatedBlogs.slice(0, 2).map((relatedBlog) => {
+      return `<a href="https://news.ezydigital.in${generateBlogUrlFromBlog(relatedBlog)}">${relatedBlog.title}</a>`;
+    }),
+  ];
+
+  if ((content.match(/https:\/\/news\.ezydigital\.in\//g) || []).length >= 2) {
+    return content;
+  }
+
+  return content.replace(
+    /<\/article>\s*$/i,
+    `<section><h2>Related News Links</h2><p>Aap aur context ke liye ${links.slice(0, 3).join(", ")} bhi padh sakte hain.</p></section></article>`
+  );
 }
 
 // Calculate read time
@@ -75,20 +94,21 @@ function formatDate(dateString) {
 function generateArticleSchema(blog, baseUrl) {
   return {
     "@context": "https://schema.org",
-    "@type": "Article",
+    "@type": "NewsArticle",
     headline: blog.title,
     description: extractText(blog.content, 200),
-    image: blog.thumbnail || `${baseUrl}/thumbnail/template.png`,
-    datePublished: blog.createdAt,
-    dateModified: blog.updatedAt || blog.createdAt,
+    image: blog.image || blog.thumbnail || `${baseUrl}/thumbnail/template.png`,
+    datePublished: blog.publishedAt || blog.createdAt,
+    dateModified: blog.updatedAt || blog.publishedAt || blog.createdAt,
     author: {
-      "@type": "Organization",
-      name: "Ezy Digital",
-      url: "https://ezydigital.in"
+      "@type": "Person",
+      name: AUTHOR_NAME,
+      email: AUTHOR_EMAIL,
+      url: `${baseUrl}/author/milan-soni`
     },
     publisher: {
       "@type": "Organization",
-      name: "Ezy Digital",
+      name: "Ezy News",
       logo: {
         "@type": "ImageObject",
         url: `${baseUrl}/thumbnail/template.png`
@@ -96,10 +116,11 @@ function generateArticleSchema(blog, baseUrl) {
     },
     mainEntityOfPage: {
       "@type": "WebPage",
-      "@id": `${baseUrl}/blog/${blog.category?.slug}/${blog.slug}`
+      "@id": `${baseUrl}${generateBlogUrlFromBlog(blog)}`
     },
-    keywords: blog.category?.name || "digital marketing",
-    articleSection: blog.category?.name || "Blog"
+    keywords: getCategoryName(blog.category) || "News",
+    articleSection: getCategoryName(blog.category) || "News",
+    isAccessibleForFree: true,
   };
 }
 
@@ -124,14 +145,14 @@ function generateBreadcrumbSchema(blog, baseUrl) {
       {
         "@type": "ListItem",
         "position": 3,
-        "name": blog.category?.name || "Category",
-        "item": `${baseUrl}/category/${blog.category?.slug}`
+        "name": getCategoryName(blog.category) || "Category",
+        "item": `${baseUrl}/category/${getCategorySlug(blog.category)}`
       },
       {
         "@type": "ListItem",
         "position": 4,
         "name": blog.title,
-        "item": `${baseUrl}/blog/${blog.category?.slug}/${blog.slug}`
+        "item": `${baseUrl}${generateBlogUrlFromBlog(blog)}`
       }
     ]
   };
@@ -153,18 +174,18 @@ function generateFAQSchema(blog) {
       },
       {
         "@type": "Question",
-        "name": `How can I learn more about ${blog.category?.name || "digital marketing"}?`,
+        "name": `Where can I read more ${getCategoryName(blog.category) || "news"} coverage?`,
         "acceptedAnswer": {
           "@type": "Answer",
-          "text": `Check out our other articles in the ${blog.category?.name || "digital marketing"} category for more insights and tips.`
+          "text": `You can explore more stories in our ${getCategoryName(blog.category) || "news"} section for related updates and explainers.`
         }
       },
       {
         "@type": "Question",
-        "name": "How can this blog help my business?",
+        "name": "Why is this story important?",
         "acceptedAnswer": {
           "@type": "Answer",
-          "text": "This blog provides expert insights and strategies to help you grow your digital presence and achieve business goals."
+          "text": "This article highlights the key developments, context, and possible impact of the story in a reader-friendly format."
         }
       }
     ]
@@ -175,9 +196,9 @@ function generateFAQSchema(blog) {
 export async function generateMetadata({ params }) {
   const { category, slug } = await params;
   const blog = await getBlog(category, slug);
-  const baseUrl = process.env.BASE_URL || "https://blog.ezydigital.in";
+  const baseUrl = process.env.BASE_URL || "https://news.ezydigital.in";
 
-  if (!blog || blog.category?.slug !== category) {
+  if (!blog || getCategorySlug(blog.category) !== category) {
     return {
       title: "Blog Not Found",
       description: "The requested blog post could not be found."
@@ -185,19 +206,19 @@ export async function generateMetadata({ params }) {
   }
 
   const description = extractText(blog.content, 160);
-  const imageUrl = blog.thumbnail || `${baseUrl}/thumbnail/template.png`;
+  const imageUrl = blog.image || blog.thumbnail || `${baseUrl}/thumbnail/template.png`;
 
   return {
     title: blog.title,
     description: description,
-    keywords: `${blog.category?.name}, digital marketing, SEO tips, business growth, ${blog.title}`,
-    authors: [{ name: "Ezy Digital" }],
+    keywords: `${getCategoryName(blog.category)}, breaking news, latest updates, ${blog.title}`,
+    authors: [{ name: "Ezy News" }],
     metadataBase: new URL(baseUrl),
     openGraph: {
       title: blog.title,
       description: description,
-      url: `${baseUrl}/blog/${blog.category?.slug}/${blog.slug}`,
-      siteName: "Ezy Digital Blog",
+      url: `${baseUrl}${generateBlogUrlFromBlog(blog)}`,
+      siteName: "Ezy News",
       images: [
         {
           url: imageUrl,
@@ -208,11 +229,11 @@ export async function generateMetadata({ params }) {
       ],
       locale: "en_IN",
       type: "article",
-      publishedTime: blog.createdAt,
-      modifiedTime: blog.updatedAt || blog.createdAt,
-      authors: ["Ezy Digital"],
-      section: blog.category?.name,
-      tags: [blog.category?.name, "digital marketing", "SEO"]
+      publishedTime: blog.publishedAt || blog.createdAt,
+      modifiedTime: blog.updatedAt || blog.publishedAt || blog.createdAt,
+      authors: ["Ezy News"],
+      section: getCategoryName(blog.category),
+      tags: [getCategoryName(blog.category), "news", "breaking news"]
     },
     twitter: {
       card: "summary_large_image",
@@ -233,7 +254,7 @@ export async function generateMetadata({ params }) {
       },
     },
     alternates: {
-      canonical: `${baseUrl}/blog/${blog.category?.slug}/${blog.slug}`,
+      canonical: `${baseUrl}${generateBlogUrlFromBlog(blog)}`,
     },
   };
 }
@@ -242,21 +263,36 @@ export async function generateMetadata({ params }) {
 export default async function BlogDetail({ params }) {
   const { category, slug } = await params;
   const blog = await getBlog(category, slug);
-  const baseUrl = process.env.BASE_URL || "https://blog.ezydigital.in";
+  const baseUrl = process.env.BASE_URL || "https://news.ezydigital.in";
 
-  if (!blog || blog.category?.slug !== category) {
+  if (!blog || getCategorySlug(blog.category) !== category) {
     notFound();
   }
 
   const readTime = getReadTime(blog.content);
-  const publishDate = formatDate(blog.createdAt);
-  // ✅ FIXED: Pass only current blog ID and category ID
-  const relatedBlogs = await getRelatedBlogs(blog._id, blog.category?._id);
+  const publishDate = formatDate(blog.publishedAt || blog.createdAt);
+  const imageUrl = blog.image || blog.thumbnail || "";
+  const relatedBlogs = await getRelatedBlogs(blog._id, blog.category);
+  const articleContent = injectInternalLinks(blog.content, blog, relatedBlogs);
+  const shareUrl = `${baseUrl}${generateBlogUrlFromBlog(blog)}`;
+
 
   // Generate all schemas
   const articleSchema = generateArticleSchema(blog, baseUrl);
   const breadcrumbSchema = generateBreadcrumbSchema(blog, baseUrl);
   const faqSchema = generateFAQSchema(blog);
+  const authorSchema = {
+    "@context": "https://schema.org",
+    "@type": "Person",
+    "name": AUTHOR_NAME,
+    "email": AUTHOR_EMAIL,
+    "url": `${baseUrl}/author/milan-soni`,
+    "jobTitle": "Founder & Content Publisher",
+    // Uncomment and add social links if available
+    // "sameAs": [
+    //   "https://twitter.com/ezydigital"
+    // ]
+  };
 
   return (
     <>
@@ -273,118 +309,91 @@ export default async function BlogDetail({ params }) {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }}
       />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(authorSchema) }}
+      />
 
       <div className="blog-detail-page">
         <div className="container">
           {/* Breadcrumb Navigation */}
           <nav className="breadcrumb" aria-label="Breadcrumb">
             <ol>
-              <li><a href="/">Home</a></li>
-              <li><a href="/blog">Blog</a></li>
-              <li><a href={`/category/${blog.category?.slug}`}>{blog.category?.name}</a></li>
+              <li><Link href="/">Home</Link></li>
+              <li><Link href="/blog">Blog</Link></li>
+              <li><Link href={`/category/${getCategorySlug(blog.category)}`}>{getCategoryName(blog.category)}</Link></li>
               <li aria-current="page">{blog.title}</li>
             </ol>
           </nav>
 
-          {/* Article */}
-          <article className="blog-article">
-            {/* Thumbnail Section */}
-            <div className="blog-detail-thumbnail">
-              <Thumbnail title={blog.title} />
-            </div>
-
-            <header className="blog-header">
-              {/* Category Tag */}
-              {blog.category && (
-                <a href={`/category/${blog.category.slug}`} className="blog-category">
-                  {blog.category.name}
-                </a>
-              )}
-
-              {/* Title - H1 */}
-              <h1 className="blog-title">{blog.title}</h1>
-
-              {/* Meta Info */}
-              <div className="blog-meta">
-                <div className="meta-item">
-                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
-                    <path d="M12 8V12L15 15M21 12C21 16.9706 16.9706 21 12 21C7.02944 21 3 16.9706 3 12C3 7.02944 7.02944 3 12 3C16.9706 3 21 7.02944 21 12Z" stroke="currentColor" strokeWidth="1.5"/>
-                  </svg>
-                  <span>{readTime}</span>
-                </div>
-                <div className="meta-item">
-                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
-                    <path d="M19 4H5C3.89543 4 3 4.89543 3 6V20C3 21.1046 3.89543 22 5 22H19C20.1046 22 21 21.1046 21 20V6C21 4.89543 20.1046 4 19 4Z" stroke="currentColor" strokeWidth="1.5"/>
-                    <path d="M8 2V6M16 2V6M3 10H21" stroke="currentColor" strokeWidth="1.5"/>
-                  </svg>
-                  <span>{publishDate}</span>
-                </div>
+          <div className="article-layout">
+            <article className="blog-article">
+              <div className="blog-detail-thumbnail">
+                <Thumbnail title={blog.title} imageUrl={imageUrl} />
               </div>
-            </header>
 
-            {/* Blog Content */}
-            <div 
-              className="blog-content"
-              dangerouslySetInnerHTML={{ __html: blog.content }} 
-            />
+              <header className="blog-header">
+                {blog.category && (
+                  <Link href={`/category/${getCategorySlug(blog.category)}`} className="blog-category">
+                    {getCategoryName(blog.category)}
+                  </Link>
+                )}
 
-            {/* Share Buttons */}
-            <div className="share-section">
-              <h3>Share this article</h3>
-              <div className="share-buttons">
-                <a 
-                  href={`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(`${baseUrl}/blog/${blog.category?.slug}/${blog.slug}`)}`} 
-                  target="_blank" 
-                  rel="noopener noreferrer" 
-                  className="share-btn facebook"
-                >
-                  <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
-                    <path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/>
-                  </svg>
-                  Facebook
-                </a>
-                <a 
-                  href={`https://twitter.com/intent/tweet?url=${encodeURIComponent(`${baseUrl}/blog/${blog.category?.slug}/${blog.slug}`)}&text=${encodeURIComponent(blog.title)}`} 
-                  target="_blank" 
-                  rel="noopener noreferrer" 
-                  className="share-btn twitter"
-                >
-                  <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
-                    <path d="M23 3a10.9 10.9 0 0 1-3.14 1.53 4.48 4.48 0 0 0-7.86 3v1A10.66 10.66 0 0 1 3 4s-4 9 5 13a11.64 11.64 0 0 1-7 2c9 5 20 0 20-11.5a4.5 4.5 0 0 0-.08-.83A7.72 7.72 0 0 0 23 3z"/>
-                  </svg>
-                  Twitter
-                </a>
-                <a 
-                  href={`https://www.linkedin.com/shareArticle?mini=true&url=${encodeURIComponent(`${baseUrl}/blog/${blog.category?.slug}/${blog.slug}`)}&title=${encodeURIComponent(blog.title)}`} 
-                  target="_blank" 
-                  rel="noopener noreferrer" 
-                  className="share-btn linkedin"
-                >
-                  <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
-                    <path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6zM2 9h4v12H2zM4 2a2 2 0 1 1 0 4 2 2 0 0 1 0-4z"/>
-                  </svg>
-                  LinkedIn
-                </a>
-              </div>
-            </div>
-          </article>
+                <h1 className="blog-title">{blog.title}</h1>
 
-          {/* Related Blogs Section - Only from same category */}
-          {relatedBlogs && relatedBlogs.length > 0 && (
-            <section className="related-blogs">
-              <div className="section-header">
-                <h2 className="section-title">Related Articles</h2>
-                <p className="section-subtitle">More articles from {blog.category?.name} category</p>
-              </div>
-              <Suspense fallback={<LoadingSkeleton />}>
-                <div className="related-grid">
-                  {relatedBlogs.map((relatedBlog) => (
-                    <BlogCard key={relatedBlog._id} blog={relatedBlog} />
-                  ))}
+                <div className="blog-author-info">
+                  <span>
+                    By <Link href="/author/milan-soni">{AUTHOR_NAME}</Link>
+                  </span>
+                  <span>Published on {publishDate}</span>
                 </div>
-              </Suspense>
-            </section>
-          )}
+
+                <div className="blog-meta">
+                  <div className="meta-item">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+                      <path d="M12 8V12L15 15M21 12C21 16.9706 16.9706 21 12 21C7.02944 21 3 16.9706 3 12C3 7.02944 7.02944 3 12 3C16.9706 3 21 7.02944 21 12Z" stroke="currentColor" strokeWidth="1.5"/>
+                    </svg>
+                    <span>{readTime}</span>
+                  </div>
+                  <div className="meta-item">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+                      <path d="M19 4H5C3.89543 4 3 4.89543 3 6V20C3 21.1046 3.89543 22 5 22H19C20.1046 22 21 21.1046 21 20V6C21 4.89543 20.1046 4 19 4Z" stroke="currentColor" strokeWidth="1.5"/>
+                      <path d="M8 2V6M16 2V6M3 10H21" stroke="currentColor" strokeWidth="1.5"/>
+                    </svg>
+                    <span>{publishDate}</span>
+                  </div>
+                </div>
+              </header>
+
+              <div
+                className="blog-content"
+                dangerouslySetInnerHTML={{ __html: articleContent }}
+              />
+
+              <div className="share-section">
+                <h3>Share this article</h3>
+                <ShareButtons title={blog.title} url={shareUrl} />
+              </div>
+            </article>
+
+            {relatedBlogs && relatedBlogs.length > 0 && (
+              <aside className="article-sidebar">
+                <div className="sidebar-related">
+                  <div className="section-header left">
+                    <h2 className="section-title">Related News</h2>
+                    <p className="section-subtitle">More from {getCategoryName(blog.category)}</p>
+                  </div>
+                  <Suspense fallback={<LoadingSkeleton />}>
+                    <div className="sidebar-related-list">
+                      {relatedBlogs.map((relatedBlog) => (
+                        <BlogCard key={relatedBlog._id} blog={relatedBlog} />
+                      ))}
+                    </div>
+                  </Suspense>
+                </div>
+              </aside>
+            )}
+          </div>
         </div>
       </div>
     </>

@@ -2,20 +2,20 @@ import Link from "next/link";
 import "./privacy-policy.css";
 
 export const metadata = {
-  title: "Privacy Policy - Ezy Digital Blog",
+  title: "Privacy Policy - Ezy News",
   description: "Read our privacy policy to understand how Ezy Digital collects, uses, and protects your personal information. We are committed to safeguarding your privacy.",
   keywords: "privacy policy, data protection, personal information, GDPR compliance, privacy practices",
   openGraph: {
-    title: "Privacy Policy - Ezy Digital Blog",
+    title: "Privacy Policy - Ezy News",
     description: "Learn how Ezy Digital protects your personal information and respects your privacy.",
-    url: "https://blog.ezydigital.in/privacy-policy",
-    siteName: "Ezy Digital Blog",
+    url: "https://news.ezydigital.in/privacy-policy",
+    siteName: "Ezy News",
     images: [
       {
         url: "/thumbnail/template.png",
         width: 1200,
         height: 630,
-        alt: "Privacy Policy - Ezy Digital Blog"
+        alt: "Privacy Policy - Ezy News"
       }
     ],
     locale: "en_IN",
@@ -23,13 +23,13 @@ export const metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Privacy Policy - Ezy Digital Blog",
+    title: "Privacy Policy - Ezy News",
     description: "Learn how Ezy Digital protects your personal information and respects your privacy.",
     images: ["/thumbnail/template.png"],
     creator: "@ezydigital",
   },
   alternates: {
-    canonical: "https://blog.ezydigital.in/privacy-policy",
+    canonical: "https://news.ezydigital.in/privacy-policy",
   },
   robots: {
     index: true,
@@ -43,12 +43,12 @@ export default function PrivacyPolicyPage() {
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "WebPage",
-    "name": "Privacy Policy - Ezy Digital Blog",
-    "description": "Privacy policy for Ezy Digital Blog explaining how we collect, use, and protect your personal information.",
-    "url": "https://blog.ezydigital.in/privacy-policy",
+    "name": "Privacy Policy - Ezy News",
+    "description": "Privacy policy for Ezy News explaining how we collect, use, and protect your personal information.",
+    "url": "https://news.ezydigital.in/privacy-policy",
     "mainEntity": {
       "@type": "PrivacyPolicy",
-      "name": "Ezy Digital Blog Privacy Policy",
+      "name": "Ezy News Privacy Policy",
       "datePublished": "2026-03-27",
       "dateModified": "2026-03-27"
     }
@@ -87,80 +87,67 @@ export default function PrivacyPolicyPage() {
               <div className="policy-section">
                 <h2 className="section-title">Introduction</h2>
                 <p>
-                  Welcome to Ezy Digital Blog ("we," "our," or "us"). We are committed to protecting your 
-                  personal information and your right to privacy. This Privacy Policy explains how we collect, 
-                  use, disclose, and safeguard your information when you visit our website.
+                  Welcome to Ezy News ("we," "our," or "us"). As a modern news and media platform, we are committed to protecting your privacy and being transparent about how we collect, use, and safeguard your information. This Privacy Policy explains our practices regarding data collection, analytics, cookies, third-party tools, and the use of AI-generated content.
                 </p>
                 <p>
-                  Please read this privacy policy carefully. If you do not agree with the terms of this privacy 
-                  policy, please do not access the site.
+                  By using Ezy News, you agree to the terms described in this policy. If you do not agree, please do not use our website.
                 </p>
               </div>
 
               {/* Information We Collect */}
               <div className="policy-section">
                 <h2 className="section-title">Information We Collect</h2>
-                <p>We collect personal information that you voluntarily provide to us when you:</p>
+                <p>We collect information to provide and improve our news services. This includes:</p>
                 <ul>
-                  <li>Subscribe to our newsletter</li>
-                  <li>Fill out a contact form</li>
-                  <li>Leave comments on our blog posts</li>
-                  <li>Participate in surveys or promotions</li>
-                </ul>
-                <p>The personal information we collect may include:</p>
-                <ul>
-                  <li><strong>Name</strong> - To address you personally</li>
-                  <li><strong>Email Address</strong> - To send newsletters and respond to inquiries</li>
-                  <li><strong>Phone Number</strong> - For contact purposes (optional)</li>
-                  <li><strong>IP Address</strong> - Automatically collected for security and analytics</li>
+                  <li>Information you provide (such as name, email) when subscribing, contacting us, or participating in surveys</li>
+                  <li>Technical data (such as IP address, browser type, device information) collected automatically</li>
+                  <li>Usage data (such as pages visited, time spent, and interactions) collected via analytics tools and cookies</li>
                 </ul>
               </div>
 
               {/* How We Use Your Information */}
               <div className="policy-section">
                 <h2 className="section-title">How We Use Your Information</h2>
-                <p>We use the information we collect to:</p>
+                <p>We use your information to:</p>
                 <ul>
-                  <li><strong>Send you marketing and promotional communications</strong> - We may send you emails about new blog posts, digital marketing tips, and updates.</li>
-                  <li><strong>Respond to your inquiries</strong> - We use your information to answer your questions and provide support.</li>
-                  <li><strong>Improve our website</strong> - We analyze usage patterns to enhance user experience.</li>
-                  <li><strong>Protect our website</strong> - We use information to prevent fraudulent activity and ensure security.</li>
-                  <li><strong>Comply with legal obligations</strong> - We may use your information to comply with applicable laws and regulations.</li>
+                  <li>Deliver news content and updates</li>
+                  <li>Respond to your inquiries and requests</li>
+                  <li>Analyze website usage and improve our platform</li>
+                  <li>Display relevant ads and measure their effectiveness</li>
+                  <li>Maintain website security and prevent misuse</li>
+                  <li>Comply with legal obligations</li>
                 </ul>
               </div>
 
-              {/* Cookies and Tracking Technologies */}
+              {/* Cookies and Analytics */}
               <div className="policy-section">
-                <h2 className="section-title">Cookies and Tracking Technologies</h2>
+                <h2 className="section-title">Cookies and Analytics</h2>
                 <p>
-                  We use cookies and similar tracking technologies to track activity on our website and store 
-                  certain information. Cookies are files with a small amount of data that may include an 
-                  anonymous unique identifier.
+                  Ezy News uses cookies and similar technologies to enhance your experience, analyze site usage, and deliver relevant content. Cookies help us remember your preferences and understand how visitors use our site.
                 </p>
-                <p>We use the following types of cookies:</p>
-                <ul>
-                  <li><strong>Essential Cookies</strong> - Necessary for the website to function properly</li>
-                  <li><strong>Analytics Cookies</strong> - Help us understand how visitors interact with our website</li>
-                  <li><strong>Preference Cookies</strong> - Remember your preferences and settings</li>
-                </ul>
                 <p>
-                  You can instruct your browser to refuse all cookies or to indicate when a cookie is being sent. 
-                  However, if you do not accept cookies, you may not be able to use some portions of our website.
+                  We use analytics tools (such as Google Analytics) to collect information about website traffic, user behavior, and performance. This data is used in aggregate to improve our services and does not personally identify you.
+                </p>
+                <p>
+                  You can control cookies through your browser settings. Disabling cookies may affect your experience on our website.
                 </p>
               </div>
 
-              {/* Third-Party Services */}
+              {/* Third-Party Tools and Services */}
               <div className="policy-section">
-                <h2 className="section-title">Third-Party Services</h2>
-                <p>We may use third-party service providers to help us operate our website and deliver services:</p>
-                <ul>
-                  <li><strong>Google Analytics</strong> - To analyze website traffic and user behavior</li>
-                  <li><strong>Email Marketing Services</strong> - To manage our newsletter subscriptions</li>
-                  <li><strong>Hosting Services</strong> - To store and serve our website content</li>
-                </ul>
+                <h2 className="section-title">Third-Party Tools and Services</h2>
                 <p>
-                  These third parties have access to your personal information only to perform specific tasks 
-                  on our behalf and are obligated not to disclose or use it for any other purpose.
+                  We may use third-party tools and services, including analytics providers and advertising networks, to help us operate Ezy News. These third parties may collect information about your use of our website through cookies, pixels, or similar technologies.
+                </p>
+                <p>
+                  We do not control these third parties and are not responsible for their privacy practices. Please review their privacy policies for more information.
+                </p>
+              </div>
+              {/* AI-Generated Content */}
+              <div className="policy-section">
+                <h2 className="section-title">AI-Generated Content</h2>
+                <p>
+                  Some articles and news stories on Ezy News are generated or assisted by artificial intelligence (AI) systems. All AI-generated content is reviewed for accuracy and readability, but may not always reflect the views of Ezy News or its editors. We strive to ensure that all published content is accurate, timely, and trustworthy.
                 </p>
               </div>
 
@@ -229,7 +216,7 @@ export default function PrivacyPolicyPage() {
                 <h2 className="section-title">Contact Us</h2>
                 <p>If you have any questions about this Privacy Policy, please contact us:</p>
                 <div className="contact-details">
-                  <p><strong>Ezy Digital Blog</strong></p>
+                  <p><strong>Ezy News</strong></p>
                   <p>📍 Address: 212, 3rd Floor, Nilkamal Complex, Adarsh Street, Upleta - 360490</p>
                   <p>📞 Phone: <a href="tel:+919512648085">+91 9512648085</a></p>
                   <p>📧 Email: <a href="mailto:kansaramilan1710@gmail.com">kansaramilan1710@gmail.com</a></p>

@@ -1,33 +1,35 @@
+
 import Navbar from "@/components/Navbar/Navbar";
 import Footer from "@/components/Footer/Footer";
 import "../styles/globals.css";
 import Script from "next/script";
+import { Inter } from "next/font/google";
+import { SITE_URL, DEFAULT_TITLE, DEFAULT_DESCRIPTION } from "@/lib/config";
+
+const inter = Inter({
+  subsets: ["latin"],
+  display: "swap",
+});
 
 export const metadata = {
-  metadataBase: new URL("https://blog.ezydigital.in"),
-
+  metadataBase: new URL(SITE_URL),
   title: {
-    default: "Ezy Digital Blog - AI Powered Digital Marketing & SEO Blog",
-    template: "%s | Ezy Digital Blog",
+    default: DEFAULT_TITLE,
+    template: "%s | Ezy News",
   },
-
-  description:
-    "Discover expert insights on digital marketing, SEO strategies, business growth, and AI-powered content. Boost your online presence with actionable guides.",
-
+  description: DEFAULT_DESCRIPTION,
   keywords: [
-    "digital marketing",
-    "SEO blog",
-    "business growth",
-    "AI content",
-    "marketing tips",
-    "SEO strategies",
-    "Indian business blog",
+    "breaking news",
+    "India news",
+    "world news",
+    "tech news",
+    "business news",
+    "sports news",
+    "latest headlines",
   ],
-
-  authors: [{ name: "Milan Kansara", url: "https://ezydigital.in" }],
-  creator: "Ezy Digital",
-  publisher: "Ezy Digital",
-
+  authors: [{ name: "Milan Soni", url: SITE_URL }],
+  creator: "Ezy News",
+  publisher: "Ezy News",
   icons: {
     icon: [
       { url: "/favicon.svg", type: "image/svg+xml" },
@@ -36,33 +38,29 @@ export const metadata = {
     shortcut: "/favicon.ico",
     apple: "/apple-touch-icon.png",
   },
-
   openGraph: {
-    title: "Ezy Digital Blog - Grow Your Business with AI Content",
-    description:
-      "Expert digital marketing blogs, SEO strategies, and business growth tips for Indian businesses.",
-    url: "https://blog.ezydigital.in",
-    siteName: "Ezy Digital Blog",
+    title: "Ezy News",
+    description: DEFAULT_DESCRIPTION,
+    url: SITE_URL,
+    siteName: "Ezy News",
     images: [
       {
         url: "/thumbnail/template.png",
         width: 1200,
         height: 630,
-        alt: "Ezy Digital Blog - Digital Marketing Insights",
+        alt: DEFAULT_TITLE,
       },
     ],
     locale: "en_IN",
     type: "website",
   },
-
   twitter: {
     card: "summary_large_image",
-    title: "Ezy Digital Blog - AI Powered SEO Content",
-    description: "Expert digital marketing insights for business growth",
+    title: "Ezy News",
+    description: DEFAULT_DESCRIPTION,
     images: ["/thumbnail/template.png"],
     creator: "@ezydigital",
   },
-
   robots: {
     index: true,
     follow: true,
@@ -74,16 +72,14 @@ export const metadata = {
       "max-snippet": -1,
     },
   },
-
   alternates: {
-    canonical: "https://blog.ezydigital.in",
+    canonical: SITE_URL,
     types: {
       "application/rss+xml": [
         { url: "/feed.xml", title: "RSS Feed" },
       ],
     },
   },
-
   verification: {
     google: "PUT_YOUR_GOOGLE_CODE_HERE",
   },
@@ -91,9 +87,12 @@ export const metadata = {
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="en">
+    <html lang="en" className={inter.className} data-scroll-behavior="smooth">
+      <head>
+        <meta name="robots" content="index, follow" />
+        <meta name="robots" content="max-image-preview:large" />
+      </head>
       <body>
-
         {/* Google Analytics Script */}
         <Script
           src="https://www.googletagmanager.com/gtag/js?id=G-7VF4QZR1SV"

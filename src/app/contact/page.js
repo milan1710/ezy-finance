@@ -3,20 +3,20 @@ import ContactForm from "./ContactForm";
 import "./contact.css";
 
 export const metadata = {
-  title: "Contact Ezy Digital - Get in Touch | Digital Marketing Agency",
-  description: "Have questions about digital marketing? Contact Ezy Digital for inquiries, collaborations, or support. We're here to help you grow your online presence.",
-  keywords: "contact digital marketing agency, Ezy Digital contact, digital marketing help, SEO consultation, business growth",
+  title: "Contact Ezy News - Newsroom & Support",
+  description: "Contact Ezy News for newsroom queries, corrections, story tips, partnerships, or support.",
+  keywords: "contact Ezy News, newsroom contact, media query, corrections desk, story tips",
   openGraph: {
-    title: "Contact Ezy Digital - Get in Touch",
-    description: "Have questions about digital marketing? Contact us for inquiries, collaborations, or support.",
-    url: "https://blog.ezydigital.in/contact",
-    siteName: "Ezy Digital Blog",
+    title: "Contact Ezy News - Newsroom & Support",
+    description: "Contact Ezy News for media inquiries, corrections, collaborations, or support.",
+    url: "https://news.ezydigital.in/contact",
+    siteName: "Ezy News",
     images: [
       {
         url: "/thumbnail/template.png",
         width: 1200,
         height: 630,
-        alt: "Contact Ezy Digital"
+        alt: "Contact Ezy News"
       }
     ],
     locale: "en_IN",
@@ -24,13 +24,13 @@ export const metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Contact Ezy Digital - Get in Touch",
-    description: "Have questions about digital marketing? Contact us for inquiries, collaborations, or support.",
+    title: "Contact Ezy News - Newsroom & Support",
+    description: "Contact Ezy News for media inquiries, corrections, collaborations, or support.",
     images: ["/thumbnail/template.png"],
     creator: "@ezydigital",
   },
   alternates: {
-    canonical: "https://blog.ezydigital.in/contact",
+    canonical: "https://news.ezydigital.in/contact",
   },
 };
 
@@ -46,14 +46,14 @@ export default function ContactPage() {
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "ContactPage",
-    "name": "Contact Ezy Digital",
-    "description": "Get in touch with Ezy Digital for digital marketing inquiries and support.",
-    "url": "https://blog.ezydigital.in/contact",
+    "name": "Contact Ezy News",
+    "description": "Get in touch with Ezy News for newsroom inquiries and support.",
+    "url": "https://news.ezydigital.in/contact",
     "mainEntity": {
       "@type": "Organization",
-      "name": "Ezy Digital",
-      "url": "https://blog.ezydigital.in",
-      "logo": "https://blog.ezydigital.in/thumbnail/template.png",
+      "name": "Ezy News",
+      "url": "https://news.ezydigital.in",
+      "logo": "https://news.ezydigital.in/thumbnail/template.png",
       "contactPoint": {
         "@type": "ContactPoint",
         "telephone": "+919512648085",
@@ -84,9 +84,9 @@ export default function ContactPage() {
         <section className="contact-hero">
           <div className="container">
             <div className="contact-hero-content">
-              <h1 className="contact-hero-title">Get in <span className="highlight">Touch</span></h1>
+              <h1 className="contact-hero-title">Contact <span className="highlight">Ezy News</span></h1>
               <p className="contact-hero-description">
-                Have questions? We'd love to hear from you. Send us a message and we'll respond as soon as possible.
+                For media inquiries, corrections, or collaborations, please use the details below or our contact form. Our team is committed to providing fast, accurate responses for all news-related requests.
               </p>
             </div>
           </div>
@@ -98,9 +98,9 @@ export default function ContactPage() {
             <div className="contact-grid">
               {/* Contact Info */}
               <div className="contact-info">
-                <h2 className="contact-info-title">Let's Talk</h2>
+                <h2 className="contact-info-title">Reach Our Newsroom</h2>
                 <p className="contact-info-description">
-                  Whether you have a question about digital marketing, want to collaborate, or just want to say hi, we're here for you.
+                  Ezy News welcomes your feedback, story tips, and partnership opportunities. For media inquiries, corrections, or collaborations, please contact us using the information below. We value accuracy, transparency, and timely communication.
                 </p>
                 
                 <div className="info-items">

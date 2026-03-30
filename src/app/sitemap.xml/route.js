@@ -1,13 +1,14 @@
 import connectDB from "@/lib/mongodb";
 import Blog from "@/models/Blog";
 import Category from "@/models/Category";
+import { generateBlogUrlFromBlog } from "@/utils/slugify";
 
 // ✅ IMPORTANT (cache + stability fix)
 export const revalidate = 86400; // 1 day cache
 export const dynamic = "force-static";
 
 export async function GET() {
-  const baseUrl = "https://blog.ezydigital.in";
+  const baseUrl = "https://news.ezydigital.in";
   const currentDate = new Date().toISOString();
 
   let blogUrls = "";
@@ -16,20 +17,20 @@ export async function GET() {
   try {
     await connectDB();
 
-    // ✅ BLOGS (populate working version)
+
+    // ✅ NEWS (new schema)
     const blogs = await Blog.find()
-      .select("slug category updatedAt createdAt")
-      .populate("category", "slug")
+      .select("slug category updatedAt publishedAt createdAt")
       .lean();
 
     blogUrls = blogs
-      .filter((blog) => blog?.slug && blog?.category?.slug)
+      .filter((blog) => blog?.slug)
       .map((blog) => {
         return `
         <url>
-          <loc>${baseUrl}/blog/${blog.category.slug}/${blog.slug}</loc>
+          <loc>${baseUrl}${generateBlogUrlFromBlog(blog)}</loc>
           <lastmod>${new Date(
-            blog.updatedAt || blog.createdAt || currentDate
+            blog.updatedAt || blog.publishedAt || blog.createdAt || currentDate
           ).toISOString()}</lastmod>
           <changefreq>daily</changefreq>
           <priority>0.8</priority>
@@ -96,6 +97,20 @@ export async function GET() {
       <lastmod>${currentDate}</lastmod>
       <changefreq>monthly</changefreq>
       <priority>0.5</priority>
+    </url>
+
+    <url>
+      <loc>${baseUrl}/privacy-policy</loc>
+      <lastmod>${currentDate}</lastmod>
+      <changefreq>monthly</changefreq>
+      <priority>0.4</priority>
+    </url>
+
+    <url>
+      <loc>${baseUrl}/terms-of-service</loc>
+      <lastmod>${currentDate}</lastmod>
+      <changefreq>monthly</changefreq>
+      <priority>0.4</priority>
     </url>
   `;
 

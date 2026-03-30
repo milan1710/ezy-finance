@@ -1,4 +1,5 @@
 import Link from "next/link";
+import Image from "next/image";
 import connectDB from "@/lib/mongodb";
 import Category from "@/models/Category";
 import Blog from "@/models/Blog";
@@ -30,7 +31,7 @@ async function getAllCategories() {
   // Get blog count for each category
   const categoriesWithCount = await Promise.all(
     serializedCategories.map(async (category) => {
-      const blogCount = await Blog.countDocuments({ category: category._id });
+      const blogCount = await Blog.countDocuments({ category: category.name });
       return {
         ...category,
         blogCount
@@ -43,25 +44,25 @@ async function getAllCategories() {
 
 // Generate metadata for SEO
 export async function generateMetadata() {
-  const baseUrl = process.env.BASE_URL || "https://blog.ezydigital.in";
+  const baseUrl = process.env.BASE_URL || "https://news.ezydigital.in";
   
   return {
-    title: "All Categories - Ezy Digital Blog | Explore Digital Marketing Topics",
-    description: "Explore all categories on Ezy Digital Blog. Find expert articles on SEO, Social Media, Content Marketing, Google Algorithm, and more digital marketing topics.",
-    keywords: "digital marketing categories, SEO, social media marketing, content marketing, Google algorithm, blog categories",
-    authors: [{ name: "Ezy Digital" }],
+    title: "All Categories - Ezy News",
+    description: "Explore all news categories on Ezy News, from India and World to Tech, Business, and Sports.",
+    keywords: "news categories, India news, world news, tech news, business news, sports news",
+    authors: [{ name: "Ezy News" }],
     metadataBase: new URL(baseUrl),
     openGraph: {
-      title: "All Categories - Ezy Digital Blog",
-      description: "Explore all digital marketing categories and find expert articles on SEO, Social Media, Content Marketing, and more.",
+      title: "All Categories - Ezy News",
+      description: "Explore all news sections on Ezy News and browse stories by topic.",
       url: `${baseUrl}/categories`,
-      siteName: "Ezy Digital Blog",
+      siteName: "Ezy News",
       images: [
         {
           url: "/thumbnail/category.png",
           width: 1200,
           height: 630,
-          alt: "Ezy Digital Blog Categories"
+          alt: "Ezy News Categories"
         }
       ],
       locale: "en_IN",
@@ -69,8 +70,8 @@ export async function generateMetadata() {
     },
     twitter: {
       card: "summary_large_image",
-      title: "All Categories - Ezy Digital Blog",
-      description: "Explore all digital marketing categories and find expert articles.",
+      title: "All Categories - Ezy News",
+      description: "Explore all news categories and browse stories by topic.",
       images: ["/thumbnail/category.png"],
       creator: "@ezydigital",
     },
@@ -93,18 +94,18 @@ export async function generateMetadata() {
 
 export default async function CategoriesPage() {
   const categories = await getAllCategories();
-  const baseUrl = process.env.BASE_URL || "https://blog.ezydigital.in";
+  const baseUrl = process.env.BASE_URL || "https://news.ezydigital.in";
 
   // JSON-LD Schema for Categories Page
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "CollectionPage",
-    "name": "All Categories - Ezy Digital Blog",
-    "description": "Explore all digital marketing categories and find expert articles",
+    "name": "All Categories - Ezy News",
+    "description": "Explore all news categories and browse stories by topic",
     "url": `${baseUrl}/categories`,
     "isPartOf": {
       "@type": "WebSite",
-      "name": "Ezy Digital Blog",
+      "name": "Ezy News",
       "url": baseUrl
     },
     "mainEntity": {
@@ -114,7 +115,7 @@ export default async function CategoriesPage() {
         "position": index + 1,
         "name": category.name,
         "url": `${baseUrl}/category/${category.slug}`,
-        "description": `Explore ${category.name} articles on Ezy Digital Blog`
+        "description": `Explore ${category.name} stories on Ezy News`
       }))
     }
   };
@@ -134,7 +135,7 @@ export default async function CategoriesPage() {
             <div className="hero-content">
               <h1 className="hero-title">Explore All Categories</h1>
               <p className="hero-description">
-                Discover expert insights and strategies across all digital marketing topics
+                Browse every news section and jump straight into the topics you follow most
               </p>
               <div className="hero-stats">
                 <span className="stat">
@@ -160,7 +161,7 @@ export default async function CategoriesPage() {
           <div className="container">
             <div className="section-header">
               <h2 className="section-title">Browse by Topic</h2>
-              <p className="section-subtitle">Find the perfect category for your learning needs</p>
+              <p className="section-subtitle">Jump into the sections you read most often</p>
             </div>
             
             {categories.length > 0 ? (
@@ -174,12 +175,12 @@ export default async function CategoriesPage() {
                     >
                       <div className="category-card">
                         <div className="category-card-image">
-                          <img 
+                          <Image
                             src={category.thumbnail || "/thumbnail/category.png"} 
                             alt={category.name}
-                            loading="lazy"
-                            width="400"
-                            height="300"
+                            width={400}
+                            height={300}
+                            sizes="(max-width: 768px) 100vw, 400px"
                           />
                           <div className="category-card-overlay">
                             <div className="category-card-content">
@@ -209,7 +210,7 @@ export default async function CategoriesPage() {
                 </svg>
                 <h3>No Categories Found</h3>
                 <p>Check back soon for new categories!</p>
-                <a href="/" className="btn-primary">Go to Homepage</a>
+                <Link href="/" className="btn-primary">Go to Homepage</Link>
               </div>
             )}
           </div>
@@ -219,8 +220,8 @@ export default async function CategoriesPage() {
         <section className="newsletter-section">
           <div className="container">
             <div className="newsletter-content">
-              <h3>Subscribe to Our Newsletter</h3>
-              <p>Get the latest digital marketing insights delivered straight to your inbox</p>
+              <h3>Subscribe to News Alerts</h3>
+              <p>Get the latest headlines and category updates delivered to your inbox</p>
               <form className="newsletter-form" action="/api/newsletter" method="POST">
                 <input 
                   type="email" 

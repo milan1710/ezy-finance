@@ -1,4 +1,5 @@
 import Link from "next/link";
+import Image from "next/image";
 import "./category.css";
 
 export default function CategoryCard({ category, blogCount = 0 }) {
@@ -13,12 +14,12 @@ export default function CategoryCard({ category, blogCount = 0 }) {
       <article className="category-card">
         {/* Background Image with Lazy Loading */}
         <div className="category-card-image">
-          <img 
+          <Image
             src={category.thumbnail || "/thumbnail/category.png"} 
             alt={category.name}
-            loading="lazy"
-            width="400"
-            height="300"
+            width={400}
+            height={300}
+            sizes="(max-width: 768px) 100vw, 400px"
           />
         </div>
 

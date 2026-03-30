@@ -1,183 +1,101 @@
-import BlogCard from "@/components/BlogCard/BlogCard";
 import dbConnect from "@/lib/mongodb";
 import Blog from "@/models/Blog";
-import Category from "@/models/Category";
-import { notFound } from "next/navigation";
+import Image from "next/image";
+import Link from "next/link";
+import { generateBlogUrlFromBlog, getCategoryName } from "@/utils/slugify";
 import "./category-page.css";
+
+function formatDate(dateString) {
+  if (!dateString) return "";
+  return new Date(dateString).toLocaleDateString("en-IN", {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+  });
+}
+
+function toCategoryName(slug) {
+  if (!slug) return "News";
+  return slug
+    .split("-")
+    .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
+    .join(" ");
+}
 
 export async function generateMetadata({ params }) {
   const { slug } = await params;
-  await dbConnect();
-
-  const category = await Category.findOne({ slug });
-  if (!category) {
-    return {
-      title: "Category Not Found",
-      description: "The requested category could not be found.",
-    };
-  }
+  const category = toCategoryName(slug);
 
   return {
-    title: `${category.name} - Ezy Digital Blog`,
-    description: `Explore all ${category.name} articles. Get expert insights, tips, and strategies about ${category.name} on Ezy Digital Blog.`,
+    title: `${category} News - Ezy News`,
+    description: `Latest ${category} news, headlines, and updates on Ezy News.`,
     openGraph: {
-      title: `${category.name} - Ezy Digital Blog`,
-      description: `Explore all ${category.name} articles. Get expert insights and strategies.`,
-      url: `${process.env.BASE_URL}/category/${slug}`,
-      siteName: "Ezy Digital Blog",
-      images: [
-        {
-          url: category.thumbnail || "/thumbnail/category.png",
-          width: 1200,
-          height: 630,
-          alt: category.name,
-        },
-      ],
-      locale: "en_IN",
-      type: "website",
-    },
-    twitter: {
-      card: "summary_large_image",
-      title: `${category.name} - Ezy Digital Blog`,
-      description: `Explore all ${category.name} articles. Get expert insights and strategies.`,
-      images: [category.thumbnail || "/thumbnail/category.png"],
+      title: `${category} News - Ezy News`,
+      description: `Read the latest ${category} updates on Ezy News.`,
     },
   };
 }
 
-async function getCategoryData(slug, page = 1, limit = 12) {
+export default async function CategoryPage({ params }) {
+  const { slug } = await params;
+  const category = toCategoryName(slug);
+
   await dbConnect();
-
-  const category = await Category.findOne({ slug }).lean();
-  if (!category) {
-    return null;
-  }
-
-  const skip = (page - 1) * limit;
-  const blogs = await Blog.find({ category: category._id })
-    .sort({ createdAt: -1 })
-    .skip(skip)
-    .limit(limit)
-    .populate("category", "name slug")
+  const newsList = await Blog.find({
+    category: new RegExp(`^${category}$`, "i"),
+  })
+    .sort({ publishedAt: -1, createdAt: -1 })
+    .limit(24)
     .lean();
 
-  const totalBlogs = await Blog.countDocuments({ category: category._id });
-  const totalPages = Math.ceil(totalBlogs / limit);
-
-  return {
-    category,
-    blogs,
-    pagination: {
-      currentPage: page,
-      totalPages,
-      totalBlogs,
-      hasNextPage: page < totalPages,
-      hasPrevPage: page > 1,
-    },
-  };
-}
-
-export default async function CategoryPage({ params, searchParams }) {
-  const { slug } = await params;
-  const { page: pageParam } = searchParams || {};
-  const page = parseInt(pageParam, 10) || 1;
-
-  const data = await getCategoryData(slug, page);
-
-  if (!data) {
-    notFound();
-  }
-
-  const { category, blogs, pagination } = data;
-
-  const jsonLd = {
-    "@context": "https://schema.org",
-    "@type": "CollectionPage",
-    "name": `${category.name} - Ezy Digital Blog`,
-    "description": `Explore all ${category.name} articles on Ezy Digital Blog`,
-    "url": `${process.env.BASE_URL}/category/${slug}`,
-    "isPartOf": {
-      "@type": "WebSite",
-      "name": "Ezy Digital Blog",
-      "url": process.env.BASE_URL,
-    },
-    "mainEntity": {
-      "@type": "ItemList",
-      "itemListElement": blogs.map((blog, index) => ({
-        "@type": "ListItem",
-        "position": index + 1,
-        "url": `${process.env.BASE_URL}/blog/${blog.category?.slug}/${blog.slug}`,
-        "name": blog.title,
-      })),
-    },
-  };
-
   return (
-    <>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-      />
-      <div className="category-page">
-        <section className="category-hero">
-          <div className="container">
-            <div className="category-hero-content">
-              <div className="category-hero-image">
-                <img
-                  src={category.thumbnail || "/thumbnail/category.png"}
-                  alt={category.name}
-                  loading="eager"
-                />
-              </div>
-              <div className="category-hero-info">
-                <h1 className="category-hero-title">{category.name}</h1>
-                <p className="category-hero-description">
-                  {category.description || `Explore all ${category.name} articles. Get expert insights, tips, and strategies to grow your knowledge.`}
-                </p>
-              </div>
-            </div>
-          </div>
-        </section>
-        <section className="category-blogs-section">
-          <div className="container">
-            {blogs.length > 0 ? (
-              <>
-                <div className="blogs-grid">
-                  {blogs.map((blog) => (
-                    <BlogCard key={blog._id} blog={blog} />
-                  ))}
-                </div>
-                {pagination.totalPages > 1 && (
-                  <div className="pagination">
-                    {pagination.hasPrevPage && (
-                      <a href={`/category/${slug}?page=${pagination.currentPage - 1}`} className="pagination-prev">Previous</a>
-                    )}
-                    <div className="pagination-pages">
-                      {[...Array(pagination.totalPages)].map((_, i) => {
-                        const pageNum = i + 1;
-                        const isActive = pageNum === pagination.currentPage;
-                        return (
-                          <a key={i} href={`/category/${slug}?page=${pageNum}`} className={`pagination-page ${isActive ? "active" : ""}`}>
-                            {pageNum}
-                          </a>
-                        );
-                      })}
-                    </div>
-                    {pagination.hasNextPage && (
-                      <a href={`/category/${slug}?page=${pagination.currentPage + 1}`} className="pagination-next">Next</a>
-                    )}
+    <section className="category-news-page">
+      <div className="container">
+        <div className="category-news-hero">
+          <span className="category-news-eyebrow">Category Feed</span>
+          <h1>{category} News</h1>
+          <p>
+            Read the latest {category.toLowerCase()} stories in a clean newsroom layout with
+            fast scanning, strong visuals, and mobile-first readability.
+          </p>
+        </div>
+
+        {newsList.length ? (
+          <div className="category-news-grid">
+            {newsList.map((news, index) => (
+              <Link key={news._id} href={generateBlogUrlFromBlog(news)} className={`category-news-card ${index === 0 ? "lead" : ""}`}>
+                {news.image ? (
+                  <Image
+                    src={news.image}
+                    alt={news.title}
+                    className="category-news-thumb"
+                    width={640}
+                    height={360}
+                    sizes="(max-width: 980px) 100vw, 320px"
+                  />
+                ) : null}
+                <div className="category-news-copy">
+                  <span className="category-news-tag">{getCategoryName(news.category)}</span>
+                  <h2>{news.title}</h2>
+                  <p>{news.content?.replace(/<[^>]+>/g, "").slice(0, 150)}...</p>
+                  <div className="category-news-meta">
+                    <span>{formatDate(news.publishedAt || news.createdAt)}</span>
+                    {news.source ? <span className="category-news-source">Source: NDTV</span> : null}
                   </div>
-                )}
-              </>
-            ) : (
-              <div className="no-blogs">
-                <h3>No Articles Yet</h3>
-                <p>Check back soon for new {category.name} articles!</p>
-              </div>
-            )}
+                </div>
+              </Link>
+            ))}
           </div>
-        </section>
+        ) : (
+          <div className="category-not-found">
+            <h2>No news found in this category.</h2>
+            <p>Fresh stories will appear here once this section gets new posts.</p>
+            <Link href="/" className="category-back-link">
+              Back to homepage
+            </Link>
+          </div>
+        )}
       </div>
-    </>
+    </section>
   );
 }

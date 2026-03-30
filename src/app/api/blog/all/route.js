@@ -1,41 +1,50 @@
+import { NextResponse } from 'next/server';
+import Blog from '@/models/Blog';
+import dbConnect from '@/lib/mongodb';
+import { getCategoryName, getCategorySlug } from '@/utils/slugify';
 
-import connectDB from "@/lib/mongodb";
-import { NextResponse } from "next/server";
-
-export async function GET(request) {
+export async function GET() {
   try {
-    await connectDB();
-    const Blog = (await import("@/models/Blog")).default;
-    const { searchParams } = new URL(request.url);
-    const page = parseInt(searchParams.get('page')) || 1;
-    const limit = parseInt(searchParams.get('limit')) || 12;
-    const skip = (page - 1) * limit;
-    const blogs = await Blog.find()
-      .populate('category')
-      .sort({ createdAt: -1 })
-      .skip(skip)
-      .limit(limit)
-      .lean();
-    const totalBlogs = await Blog.countDocuments();
-    const totalPages = Math.ceil(totalBlogs / limit);
-    const serializedBlogs = blogs.map(blog => ({
-      ...blog,
+    // Establish database connection
+    await dbConnect();
+
+    // Fetch all blog posts, sorted by publishedAt in descending order
+    const blogs = await Blog.find({})
+      .sort({ publishedAt: -1 })
+      .select('title slug image category publishedAt author createdAt');
+
+    // Validate and sanitize blog data
+    const sanitizedBlogs = blogs.map(blog => ({
       _id: blog._id.toString(),
-      category: blog.category ? {
-        ...blog.category,
-        _id: blog.category._id.toString()
-      } : null,
-      createdAt: blog.createdAt?.toISOString(),
-      updatedAt: blog.updatedAt?.toISOString()
+      title: blog.title || 'Untitled',
+      slug: blog.slug || '',
+      image: blog.image || '',
+      category: blog.category
+        ? {
+            name: getCategoryName(blog.category),
+            slug: getCategorySlug(blog.category),
+          }
+        : null,
+      createdAt: blog.createdAt || blog.publishedAt || new Date(),
+      publishedAt: blog.publishedAt || new Date(),
+      author: blog.author || 'Milan Soni'
     }));
-    return NextResponse.json({
-      success: true,
-      blogs: serializedBlogs,
-      totalPages,
-      currentPage: page,
-      totalBlogs
+
+    return NextResponse.json({ 
+      success: true, 
+      blogs: sanitizedBlogs,
+      total: sanitizedBlogs.length
     });
   } catch (error) {
-    return NextResponse.json({ error: error.message, blogs: [], totalPages: 0 }, { status: 500 });
+    console.error('Blog Fetch Error:', {
+      message: error.message,
+      stack: error.stack
+    });
+
+    return NextResponse.json({ 
+      success: false, 
+      error: 'Failed to fetch blogs',
+      details: error.message 
+    }, { status: 500 });
   }
 }

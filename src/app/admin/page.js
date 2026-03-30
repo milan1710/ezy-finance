@@ -142,16 +142,18 @@ export default function AdminPage() {
   };
 
   // Delete blog
-  const deleteBlog = async (categorySlug, blogSlug, title) => {
+  const deleteBlog = async (blogId, blogSlug, title) => {
     if (!confirm(`Delete "${title}"?`)) return;
 
     try {
-      const res = await fetch(
-        `/api/blog/${categorySlug}/${blogSlug}`,
-        { method: "DELETE" }
-      );
+      const res = await fetch(`/api/admin/posts/${blogId}`, {
+        method: "DELETE",
+      });
 
-      const data = await res.json();
+      const contentType = res.headers.get("content-type") || "";
+      const data = contentType.includes("application/json")
+        ? await res.json()
+        : { success: false, error: `Unexpected response (${res.status})` };
 
       if (data.success) {
         alert("Deleted Successfully 🗑️");
@@ -233,39 +235,74 @@ export default function AdminPage() {
       </div>
 
       <div className="admin-content">
-        {/* Generate Blog Section */}
+
+        {/* Generate News Section */}
         <div className="card generate-card">
-          <h2>Generate New Blog</h2>
-          <div className="form-group">
-            <label>Blog Topic</label>
-            <input
-              type="text"
-              placeholder="e.g., Google Algorithm Update 2026"
-              value={topic}
-              onChange={(e) => setTopic(e.target.value)}
-            />
-          </div>
-          <div className="form-group">
-            <label>Category</label>
-            <select value={categoryId} onChange={(e) => setCategoryId(e.target.value)}>
-              <option value="">Select a category</option>
-              {categories.map((cat) => (
-                <option key={cat._id} value={cat._id}>
-                  {cat.name}
-                </option>
-              ))}
-            </select>
-          </div>
-          <button onClick={generateBlog} disabled={loading} className="generate-btn">
+          <h2>Generate News</h2>
+          <button
+            onClick={async () => {
+              setLoading(true);
+              try {
+                const res = await fetch("/api/auto-news", { method: "POST" });
+                const data = await res.json();
+                if (data.success) {
+                  alert("News generated successfully ✅");
+                  fetchBlogs();
+                } else {
+                  alert(data.error || "Failed to generate news");
+                }
+              } catch (error) {
+                alert("Error generating news");
+              } finally {
+                setLoading(false);
+              }
+            }}
+            disabled={loading}
+            className="generate-btn"
+          >
             {loading ? (
               <>
                 <span className="spinner"></span>
                 Generating...
               </>
             ) : (
-              "Generate Blog"
+              "Generate News"
             )}
           </button>
+        </div>
+
+        {/* All Generated News Section */}
+        <div className="card blog-list-card">
+          <h2>All Generated News</h2>
+          {blogs.length === 0 ? (
+            <div className="empty-state">
+              <svg width="64" height="64" viewBox="0 0 24 24" fill="none">
+                <path d="M4 4H20C21.1 4 22 4.9 22 6V18C22 19.1 21.1 20 20 20H4C2.9 20 2 19.1 2 18V6C2 4.9 2.9 4 4 4Z" stroke="#dc2626" strokeWidth="1.5"/>
+                <path d="M22 6L12 13L2 6" stroke="#dc2626" strokeWidth="1.5"/>
+              </svg>
+              <p>No news generated yet. Click above to generate news!</p>
+            </div>
+          ) : (
+            <div className="blog-list">
+              {blogs.map((blog) => (
+                <div key={blog._id} className="blog-item">
+                  <div className="blog-info">
+                    <div className="blog-title">{blog.title}</div>
+                    <div className="blog-meta">
+                      <span className="blog-category">{blog.category?.name || "Uncategorized"}</span>
+                      <span className="blog-date">{new Date(blog.createdAt).toLocaleDateString("en-IN")}</span>
+                    </div>
+                  </div>
+                  <button onClick={() => deleteBlog(blog._id, blog.slug, blog.title)} className="delete-btn">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+                      <path d="M18 6L6 18M6 6L18 18" stroke="currentColor" strokeWidth="2" strokeLinecap="round"/>
+                    </svg>
+                    Delete
+                  </button>
+                </div>
+              ))}
+            </div>
+          )}
         </div>
 
         {/* Add Category Section */}
@@ -318,11 +355,24 @@ export default function AdminPage() {
                       <span className="blog-date">{new Date(blog.createdAt).toLocaleDateString("en-IN")}</span>
                     </div>
                   </div>
-                  <button onClick={() => {
-                    console.log('DELETE CALL:', blog.category?.slug, blog.slug, blog.title);
-                    console.log('DELETE FETCH URL:', `/api/blog/${blog.category?.slug}/${blog.slug}`);
-                    deleteBlog(blog.category?.slug, blog.slug, blog.title);
-                  }} className="delete-btn">
+                  <button
+                    onClick={async () => {
+                      if (!window.confirm(`Delete "${blog.title}"?`)) return;
+                      try {
+                        const res = await fetch(`/api/admin/posts/${blog._id}`, { method: "DELETE" });
+                        const data = await res.json();
+                        if (data.success) {
+                          setBlogs((prev) => prev.filter((b) => b._id !== blog._id));
+                          alert("Deleted successfully 🗑️");
+                        } else {
+                          alert(data.error || "Failed to delete post");
+                        }
+                      } catch (error) {
+                        alert("Error deleting post");
+                      }
+                    }}
+                    className="delete-btn"
+                  >
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
                       <path d="M18 6L6 18M6 6L18 18" stroke="currentColor" strokeWidth="2" strokeLinecap="round"/>
                     </svg>

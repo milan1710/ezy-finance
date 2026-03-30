@@ -6,6 +6,6 @@ export default function robots() {
         allow: "/",
       },
     ],
-    sitemap: "https://blog.ezydigital.in/sitemap.xml",
+    sitemap: "https://news.ezydigital.in/sitemap.xml",
   };
 }

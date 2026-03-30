@@ -19,3 +19,19 @@ export function generateBlogUrl(categorySlug, blogSlug) {
 export function generateCategoryUrl(categorySlug) {
   return `/category/${categorySlug}`;
 }
+
+export function getCategorySlug(category) {
+  if (!category) return "general";
+  if (typeof category === "string") return slugify(category) || "general";
+  return category.slug || slugify(category.name || "") || "general";
+}
+
+export function getCategoryName(category) {
+  if (!category) return "Uncategorized";
+  if (typeof category === "string") return category;
+  return category.name || "Uncategorized";
+}
+
+export function generateBlogUrlFromBlog(blog) {
+  return generateBlogUrl(getCategorySlug(blog?.category), blog?.slug || "");
+}

@@ -1,12 +1,19 @@
 import mongoose from "mongoose";
 
 const MONGODB_URI = process.env.MONGODB_URI;
+const shouldLogMongo = process.env.MONGODB_DEBUG === "true";
+
+function logMongo(...args) {
+  if (shouldLogMongo) {
+    console.log(...args);
+  }
+}
 
 if (!MONGODB_URI) {
+  console.error("MONGODB_URI is not defined in .env.local");
   throw new Error("Please define MONGODB_URI in .env.local");
 }
 
-// 🔥 Global cache (Next.js fix)
 let cached = global.mongoose;
 
 if (!cached) {
@@ -14,21 +21,53 @@ if (!cached) {
 }
 
 async function connectDB() {
-  if (cached.conn) return cached.conn;
+  logMongo("Attempting MongoDB connection...");
 
-  if (!cached.promise) {
-    cached.promise = mongoose
-      .connect(MONGODB_URI, {
-        dbName: "ezy_digital_blog",
-        // ❌ REMOVE THESE (IMPORTANT)
-        // useNewUrlParser: true,
-        // useUnifiedTopology: true,
-      })
-      .then((mongoose) => mongoose);
+  try {
+    if (cached.conn) {
+      logMongo("Reusing existing database connection");
+      return cached.conn;
+    }
+
+    if (!cached.promise) {
+      cached.promise = mongoose
+        .connect(MONGODB_URI, {
+          dbName: "ezy_news",
+          serverSelectionTimeoutMS: 5000,
+          socketTimeoutMS: 45000,
+        })
+        .then((instance) => {
+          logMongo("Successfully connected to MongoDB");
+          return instance;
+        })
+        .catch((error) => {
+          console.error("MongoDB connection error:", error);
+          throw error;
+        });
+    }
+
+    cached.conn = await cached.promise;
+    return cached.conn;
+  } catch (error) {
+    console.error("Fatal MongoDB connection error:", error);
+    throw error;
   }
-
-  cached.conn = await cached.promise;
-  return cached.conn;
 }
+
+mongoose.connection.on("error", (error) => {
+  console.error("Mongoose connection error:", error);
+});
+
+mongoose.connection.on("connected", () => {
+  logMongo("Mongoose connected");
+});
+
+mongoose.connection.on("reconnected", () => {
+  logMongo("Mongoose reconnected");
+});
+
+mongoose.connection.on("disconnected", () => {
+  logMongo("Mongoose disconnected");
+});
 
 export default connectDB;

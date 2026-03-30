@@ -5,112 +5,100 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import "./navbar.css";
 
+const navLinks = [
+  { href: "/", label: "Home" },
+  { href: "/category/india", label: "India" },
+  { href: "/category/world", label: "World" },
+  { href: "/category/tech", label: "Tech" },
+  { href: "/category/business", label: "Business" },
+  { href: "/category/sports", label: "Sports" },
+];
+
 export default function Navbar() {
   const [isOpen, setIsOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
   const pathname = usePathname();
 
-  // Handle scroll effect
   useEffect(() => {
-    const handleScroll = () => {
-      setIsScrolled(window.scrollY > 10);
-    };
+    const handleScroll = () => setIsScrolled(window.scrollY > 8);
     window.addEventListener("scroll", handleScroll);
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
-  // Close menu on route change
   useEffect(() => {
-    setIsOpen(false);
-  }, [pathname]);
-
-  // Prevent body scroll when menu is open
-  useEffect(() => {
-    if (isOpen) {
-      document.body.style.overflow = "hidden";
-    } else {
-      document.body.style.overflow = "unset";
-    }
+    document.body.style.overflow = isOpen ? "hidden" : "unset";
     return () => {
       document.body.style.overflow = "unset";
     };
   }, [isOpen]);
 
-  const navLinks = [
-    { href: "/", label: "Home", title: "Ezy Digital Blog - Home" },
-    { href: "/categories", label: "Categories", title: "Browse All Categories - Ezy Digital Blog" },
-    { href: "/blog", label: "Blog", title: "All Blogs - Ezy Digital Blog" },
-    { href: "/about", label: "About", title: "About Ezy Digital - Digital Marketing Agency" },
-    { href: "/contact", label: "Contact", title: "Contact Ezy Digital - Get in Touch" },
-    { href: "/privacy-policy", label: "Privacy", title: "Privacy Policy - Ezy Digital Blog" },
-    { href: "/terms-of-service", label: "Terms", title: "Terms of Service - Ezy Digital Blog" },
-  ];
-
-  const isActive = (href) => {
-    if (href === "/") {
-      return pathname === href;
-    }
-    return pathname.startsWith(href);
-  };
+  const isActive = (href) => (href === "/" ? pathname === "/" : pathname.startsWith(href));
 
   return (
     <>
       <nav className={`navbar ${isScrolled ? "navbar-scrolled" : ""}`}>
+        <div className="top-strip">
+          <div className="container top-strip-inner">
+            <span>Breaking headlines, India updates, world coverage and market moves.</span>
+            <span>Red theme newsroom experience</span>
+          </div>
+        </div>
+
         <div className="navbar-container">
-          {/* Logo */}
-          <Link href="/" className="navbar-logo">
-            <span className="logo-text">Ezy<span className="logo-highlight">Digital</span></span>
-            <span className="logo-blog">Blog</span>
+          <Link href="/" className="navbar-logo" aria-label="Ezy News home">
+            <span className="logo-mark">E</span>
+            <div className="logo-copy">
+              <span className="logo-text">Ezy News</span>
+              <span className="logo-tag">Live headlines</span>
+            </div>
           </Link>
 
-          {/* Desktop Navigation */}
           <div className="navbar-links-desktop">
             {navLinks.map((link) => (
               <Link
                 key={link.href}
                 href={link.href}
                 className={`nav-link ${isActive(link.href) ? "active" : ""}`}
-                title={link.title}
               >
                 {link.label}
               </Link>
             ))}
           </div>
 
-          {/* Mobile Menu Button */}
-          <button
-            className={`mobile-menu-btn ${isOpen ? "active" : ""}`}
-            onClick={() => setIsOpen(!isOpen)}
-            aria-label="Toggle menu"
-            aria-expanded={isOpen}
-          >
-            <span className="hamburger-line"></span>
-            <span className="hamburger-line"></span>
-            <span className="hamburger-line"></span>
-          </button>
+          <div className="navbar-actions">
+            <button className="search-btn" aria-label="Search news">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+                <circle cx="11" cy="11" r="7" stroke="currentColor" strokeWidth="1.8" />
+                <path d="M20 20L17 17" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+              </svg>
+            </button>
+
+            <button
+              className={`mobile-menu-btn ${isOpen ? "active" : ""}`}
+              onClick={() => setIsOpen(!isOpen)}
+              aria-label="Toggle navigation"
+              aria-expanded={isOpen}
+            >
+              <span className="hamburger-line"></span>
+              <span className="hamburger-line"></span>
+              <span className="hamburger-line"></span>
+            </button>
+          </div>
         </div>
       </nav>
 
-      {/* Mobile Navigation Overlay */}
       <div className={`mobile-nav-overlay ${isOpen ? "open" : ""}`} onClick={() => setIsOpen(false)}></div>
-      
-      {/* Mobile Navigation Menu */}
+
       <div className={`mobile-nav-menu ${isOpen ? "open" : ""}`}>
         <div className="mobile-nav-header">
-          <Link href="/" className="mobile-logo" onClick={() => setIsOpen(false)}>
-            <span className="logo-text">Ezy<span className="logo-highlight">Digital</span></span>
-            <span className="logo-blog">Blog</span>
-          </Link>
-          <button
-            className="mobile-close-btn"
-            onClick={() => setIsOpen(false)}
-            aria-label="Close menu"
-          >
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
-              <path d="M18 6L6 18M6 6L18 18" stroke="currentColor" strokeWidth="2" strokeLinecap="round"/>
+          <span className="mobile-nav-title">Sections</span>
+          <button className="mobile-close-btn" onClick={() => setIsOpen(false)} aria-label="Close navigation">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+              <path d="M18 6L6 18M6 6L18 18" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
             </svg>
           </button>
         </div>
+
         <div className="mobile-nav-links">
           {navLinks.map((link) => (
             <Link
@@ -118,29 +106,10 @@ export default function Navbar() {
               href={link.href}
               className={`mobile-nav-link ${isActive(link.href) ? "active" : ""}`}
               onClick={() => setIsOpen(false)}
-              title={link.title}
             >
-              <span className="mobile-link-text">{link.label}</span>
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
-                <path d="M9 18L15 12L9 6" stroke="currentColor" strokeWidth="2" strokeLinecap="round"/>
-              </svg>
+              {link.label}
             </Link>
           ))}
-        </div>
-        <div className="mobile-nav-footer">
-          <p>© {new Date().getFullYear()} Ezy Digital Blog</p>
-          <div className="mobile-social-links">
-            <a href="https://twitter.com/ezydigital" target="_blank" rel="noopener noreferrer" aria-label="Twitter">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
-                <path d="M23 3a10.9 10.9 0 0 1-3.14 1.53 4.48 4.48 0 0 0-7.86 3v1A10.66 10.66 0 0 1 3 4s-4 9 5 13a11.64 11.64 0 0 1-7 2c9 5 20 0 20-11.5a4.5 4.5 0 0 0-.08-.83A7.72 7.72 0 0 0 23 3z"/>
-              </svg>
-            </a>
-            <a href="https://www.linkedin.com/company/ezydigital" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
-                <path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6zM2 9h4v12H2zM4 2a2 2 0 1 1 0 4 2 2 0 0 1 0-4z"/>
-              </svg>
-            </a>
-          </div>
         </div>
       </div>
     </>

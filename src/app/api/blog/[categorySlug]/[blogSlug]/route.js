@@ -20,8 +20,8 @@ export async function GET(request, { params }) {
 
     const blog = await Blog.findOne({
       slug: blogSlug,
-      category: category._id,
-    }).populate("category");
+      category: category.name,
+    });
 
     if (!blog) {
       return NextResponse.json(
@@ -35,12 +35,6 @@ export async function GET(request, { params }) {
       blog: {
         ...blog.toObject(),
         _id: blog._id.toString(),
-        category: blog.category
-          ? {
-              ...blog.category.toObject(),
-              _id: blog.category._id.toString(),
-            }
-          : null,
         createdAt: blog.createdAt?.toISOString(),
         updatedAt: blog.updatedAt?.toISOString(),
       },
@@ -87,7 +81,7 @@ export async function DELETE(request, context) {
     // 🔥 Find and delete blog
     const blog = await Blog.findOneAndDelete({
       slug: blogSlug,
-      category: category._id,
+      category: category.name,
     });
 
     if (!blog) {

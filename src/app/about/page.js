@@ -2,20 +2,20 @@ import Link from "next/link";
 import "./about.css";
 
 export const metadata = {
-  title: "About Ezy Digital - AI Powered Digital Marketing Agency & Blog",
-  description: "Learn about Ezy Digital, a digital marketing agency dedicated to helping businesses grow through AI-powered content, SEO strategies, and expert insights. Founded by Milan Kansara.",
-  keywords: "digital marketing agency, Ezy Digital, Milan Kansara, SEO agency, content marketing, AI blog, digital marketing education",
+  title: "About Ezy News - Modern AI Assisted Newsroom",
+  description: "Learn about Ezy News, a modern newsroom focused on fast, readable coverage across India, world, technology, business, and sports.",
+  keywords: "Ezy News, about Ezy News, AI assisted newsroom, India news platform, modern news website",
   openGraph: {
-    title: "About Ezy Digital - Digital Marketing Agency & Blog",
-    description: "Learn about Ezy Digital, your trusted partner for digital marketing education and AI-powered content. We help businesses grow online.",
-    url: "https://blog.ezydigital.in/about",
-    siteName: "Ezy Digital Blog",
+    title: "About Ezy News - Modern AI Assisted Newsroom",
+    description: "Learn about Ezy News and how our newsroom blends AI-assisted publishing with readable, high-speed reporting.",
+    url: "https://news.ezydigital.in/about",
+    siteName: "Ezy News",
     images: [
       {
         url: "/thumbnail/template.png",
         width: 1200,
         height: 630,
-        alt: "About Ezy Digital - Digital Marketing Agency"
+        alt: "About Ezy News"
       }
     ],
     locale: "en_IN",
@@ -23,13 +23,13 @@ export const metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "About Ezy Digital - Digital Marketing Agency",
-    description: "Learn about Ezy Digital, your trusted partner for digital marketing education.",
+    title: "About Ezy News - Modern AI Assisted Newsroom",
+    description: "Learn about Ezy News and how our newsroom publishes fast, readable coverage.",
     images: ["/thumbnail/template.png"],
     creator: "@ezydigital",
   },
   alternates: {
-    canonical: "https://blog.ezydigital.in/about",
+    canonical: "https://news.ezydigital.in/about",
   },
 };
 
@@ -39,21 +39,21 @@ export default function AboutPage() {
     phone: "+91 9512648085",
     email: "kansaramilan1710@gmail.com",
     address: "212, 3rd Floor, Nilkamal Complex, Adarsh Street, Upleta - 360490",
-    role: "Founder & Digital Marketing Expert",
-    experience: "5+ Years in Digital Marketing",
+    role: "Founder & Publisher",
+    experience: "5+ Years in Digital Publishing",
   };
 
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "AboutPage",
-    "name": "About Ezy Digital",
-    "description": "Ezy Digital is a digital marketing agency dedicated to helping businesses grow through AI-powered content and expert insights.",
-    "url": "https://blog.ezydigital.in/about",
+    "name": "About Ezy News",
+    "description": "Ezy News is a modern digital newsroom focused on timely, readable coverage.",
+    "url": "https://news.ezydigital.in/about",
     "mainEntity": {
       "@type": "Organization",
-      "name": "Ezy Digital",
-      "url": "https://blog.ezydigital.in",
-      "logo": "https://blog.ezydigital.in/thumbnail/template.png",
+      "name": "Ezy News",
+      "url": "https://news.ezydigital.in",
+      "logo": "https://news.ezydigital.in/thumbnail/template.png",
       "founder": {
         "@type": "Person",
         "name": "Milan Kansara",
@@ -87,29 +87,28 @@ export default function AboutPage() {
         <section className="about-hero">
           <div className="container">
             <div className="about-hero-content">
-              <h1 className="about-hero-title">About <span className="highlight">Ezy Digital</span></h1>
+              <h1 className="about-hero-title">About <span className="highlight">Ezy News</span></h1>
               <p className="about-hero-description">
-                Your trusted partner for digital marketing education and AI-powered content
+                Ezy News is a modern, AI-powered news platform delivering the latest headlines from India, World, Tech, Business, and more—fast, accurate, and easy to read.
               </p>
             </div>
           </div>
         </section>
 
-        {/* Mission Section */}
+        {/* Ezy News Introduction Section */}
         <section className="mission-section">
           <div className="container">
             <div className="mission-content">
               <div className="mission-text">
-                <h2 className="section-title">Our Mission</h2>
+                <h2 className="section-title">About Ezy News</h2>
                 <p>
-                  At Ezy Digital, we believe that everyone deserves to understand and leverage 
-                  the power of digital marketing. Our mission is to simplify complex digital 
-                  marketing concepts and provide actionable insights that help businesses grow.
+                  Ezy News is your trusted source for the latest news across India, World, Technology, Business, and trending topics. Our platform leverages advanced AI-assisted content generation to deliver news articles that are not only fast and accurate, but also highly readable and engaging for every user.
                 </p>
                 <p>
-                  Whether you're a beginner just starting your digital marketing journey or an 
-                  experienced professional looking to stay updated with the latest trends, 
-                  we're here to guide you every step of the way.
+                  We combine the power of artificial intelligence with editorial oversight to ensure every story is unique, SEO-optimized, and written in a human-like, conversational tone. Our commitment is to provide you with up-to-date information, insightful analysis, and a user-friendly reading experience—anytime, anywhere.
+                </p>
+                <p>
+                  At Ezy News, we value accuracy, speed, and trust. Our AI-driven approach allows us to cover breaking news and in-depth features with unmatched efficiency, while our team ensures every article meets the highest standards of journalistic integrity.
                 </p>
               </div>
               <div className="mission-icon">
@@ -121,12 +120,12 @@ export default function AboutPage() {
           </div>
         </section>
 
-        {/* What We Do Section */}
+        {/* What We Cover Section */}
         <section className="services-section">
           <div className="container">
             <div className="section-header">
-              <h2 className="section-title">What We Do</h2>
-              <p className="section-subtitle">Empowering businesses through education and AI-powered content</p>
+              <h2 className="section-title">What We Cover</h2>
+              <p className="section-subtitle">Latest news, trends, and analysis—powered by AI, curated by humans</p>
             </div>
             <div className="services-grid">
               <div className="service-card">
@@ -136,8 +135,8 @@ export default function AboutPage() {
                     <path d="M22 6L12 13L2 6" stroke="currentColor" strokeWidth="1.5"/>
                   </svg>
                 </div>
-                <h3>AI-Powered Blog Content</h3>
-                <p>High-quality, SEO-optimized blogs that drive traffic and engage readers.</p>
+                <h3>India & World News</h3>
+                <p>Breaking headlines and in-depth coverage of major events from India and around the globe.</p>
               </div>
               <div className="service-card">
                 <div className="service-icon">
@@ -145,8 +144,8 @@ export default function AboutPage() {
                     <path d="M21 16V20H3V16M16 8L12 4L8 8M12 4V16" stroke="currentColor" strokeWidth="1.5"/>
                   </svg>
                 </div>
-                <h3>Digital Marketing Education</h3>
-                <p>Learn SEO, social media, content marketing, and more from industry experts.</p>
+                <h3>Tech & Business</h3>
+                <p>Latest updates on technology, startups, business trends, and the economy.</p>
               </div>
               <div className="service-card">
                 <div className="service-icon">
@@ -155,8 +154,8 @@ export default function AboutPage() {
                     <circle cx="12" cy="12" r="3" stroke="currentColor" strokeWidth="1.5"/>
                   </svg>
                 </div>
-                <h3>SEO Strategies</h3>
-                <p>Proven SEO techniques to improve your website ranking and visibility.</p>
+                <h3>AI-Assisted Content</h3>
+                <p>Articles generated and enhanced by AI, reviewed for accuracy and human-like readability.</p>
               </div>
               <div className="service-card">
                 <div className="service-icon">
@@ -165,8 +164,8 @@ export default function AboutPage() {
                     <path d="M12 8V12L15 15" stroke="currentColor" strokeWidth="1.5"/>
                   </svg>
                 </div>
-                <h3>Latest Trends & Updates</h3>
-                <p>Stay ahead with the latest digital marketing trends and algorithm updates.</p>
+                <h3>Speed, Accuracy & Trust</h3>
+                <p>We deliver news with a focus on accuracy, speed, and a user-friendly experience—so you stay informed, always.</p>
               </div>
             </div>
           </div>

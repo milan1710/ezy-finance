@@ -3,22 +3,22 @@ import Footer from "@/components/Footer/Footer";
 import "../../styles/globals.css";
 
 export const metadata = {
-  title: "Ezy Digital Blog - AI Powered Digital Marketing & SEO Blog",
-  description: "Discover expert insights on digital marketing, SEO strategies, business growth, and AI-powered content.",
-  keywords: "digital marketing, SEO blog, business growth, AI content, marketing tips",
-  authors: [{ name: "Ezy Digital" }],
-  metadataBase: new URL("https://blog.ezydigital.in"),
+  title: "Ezy News - Breaking News RSS Feed",
+  description: "Read the latest breaking news, India coverage, world updates, tech stories, and business headlines from Ezy News.",
+  keywords: "breaking news RSS, India news feed, world news feed, tech news RSS, business news RSS",
+  authors: [{ name: "Ezy News" }],
+  metadataBase: new URL("https://news.ezydigital.in"),
   openGraph: {
-    title: "Ezy Digital Blog - Grow Your Business with AI Content",
-    description: "Expert digital marketing blogs, SEO strategies, and business growth tips for Indian businesses.",
-    url: "https://blog.ezydigital.in",
-    siteName: "Ezy Digital Blog",
+    title: "Ezy News - Breaking News RSS Feed",
+    description: "Fast headlines and readable updates across India, world, tech, business, and sports.",
+    url: "https://news.ezydigital.in",
+    siteName: "Ezy News",
     images: [
       {
         url: "/thumbnail/template.png",
         width: 1200,
         height: 630,
-        alt: "Ezy Digital Blog - Digital Marketing Insights"
+        alt: "Ezy News RSS Feed"
       }
     ],
     locale: "en_IN",
@@ -26,8 +26,8 @@ export const metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Ezy Digital Blog - AI Powered SEO Content",
-    description: "Expert digital marketing insights for business growth",
+    title: "Ezy News - Breaking News RSS Feed",
+    description: "Fast headlines and readable updates across India, world, tech, business, and sports.",
     images: ["/thumbnail/template.png"],
     creator: "@ezydigital",
     site: "@ezydigital",
@@ -44,7 +44,7 @@ export const metadata = {
     },
   },
   alternates: {
-    canonical: "https://blog.ezydigital.in",
+    canonical: "https://news.ezydigital.in",
     types: {
       'application/rss+xml': [
         { url: '/feed.xml', title: 'RSS Feed' },
@@ -57,7 +57,7 @@ export default function RootLayout({ children }) {
   return (
     <html lang="en">
       <head>
-        <link rel="alternate" type="application/rss+xml" title="Ezy Digital Blog RSS Feed" href="/feed.xml" />
+        <link rel="alternate" type="application/rss+xml" title="Ezy News RSS Feed" href="/feed.xml" />
       </head>
       <body>
         <Navbar />
