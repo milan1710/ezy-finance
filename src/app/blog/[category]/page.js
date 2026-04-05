@@ -5,24 +5,35 @@ import connectDB from "@/lib/mongodb";
 import Blog from "@/models/Blog";
 import Category from "@/models/Category";
 import BlogCard from "@/components/BlogCard/BlogCard";
-import { Suspense } from "react";
-import { generateBlogUrlFromBlog } from "@/utils/slugify";
+import { getBlogFilter } from "@/lib/content-type";
 import "./category-page.css";
 
 export const dynamic = "force-dynamic";
 
-// Loading skeleton component
-function LoadingSkeleton() {
-  return (
-    <div className="loading-skeleton">
-      {[...Array(6)].map((_, i) => (
-        <div key={i} className="skeleton-card"></div>
-      ))}
-    </div>
-  );
+const POSTS_PER_PAGE = 9;
+
+function buildPagination(currentPage, totalPages) {
+  const pages = [];
+
+  for (let page = 1; page <= totalPages; page += 1) {
+    if (
+      page === 1 ||
+      page === totalPages ||
+      (page >= currentPage - 1 && page <= currentPage + 1)
+    ) {
+      pages.push(page);
+      continue;
+    }
+
+    if (pages[pages.length - 1] !== "...") {
+      pages.push("...");
+    }
+  }
+
+  return pages;
 }
 
-async function getCategoryPosts(categorySlug, page = 1, limit = 12) {
+async function getCategoryPosts(categorySlug, page = 1) {
   await connectDB();
 
   const category = await Category.findOne({ slug: categorySlug }).lean();
@@ -30,265 +41,205 @@ async function getCategoryPosts(categorySlug, page = 1, limit = 12) {
     return null;
   }
 
-  const skip = (page - 1) * limit;
-  
-  const [blogs, totalBlogs] = await Promise.all([
-    Blog.find({ category: category.name })
-      .sort({ createdAt: -1 })
-      .skip(skip)
-      .limit(limit)
+  const filter = getBlogFilter({ category: category.name });
+  const [blogs, totalBlogs, allCategories] = await Promise.all([
+    Blog.find(filter)
+      .sort({ updatedAt: -1, publishedAt: -1, createdAt: -1 })
+      .skip((page - 1) * POSTS_PER_PAGE)
+      .limit(POSTS_PER_PAGE)
       .lean(),
-    Blog.countDocuments({ category: category.name })
+    Blog.countDocuments(filter),
+    Category.find().sort({ name: 1 }).lean(),
   ]);
 
-  const totalPages = Math.ceil(totalBlogs / limit);
-
-  return { 
-    category: JSON.parse(JSON.stringify(category)), 
+  return {
+    category: JSON.parse(JSON.stringify(category)),
     blogs: JSON.parse(JSON.stringify(blogs)),
     totalBlogs,
-    totalPages,
-    currentPage: page
+    totalPages: Math.max(1, Math.ceil(totalBlogs / POSTS_PER_PAGE)),
+    allCategories: JSON.parse(JSON.stringify(allCategories)),
   };
 }
 
-// Generate metadata for SEO
 export async function generateMetadata({ params }) {
-  const { slug } = await params;
-  
+  const { category } = await params;
+
   await connectDB();
-  const categoryData = await Category.findOne({ slug }).lean();
-  
+  const categoryData = await Category.findOne({ slug: category }).lean();
+
   if (!categoryData) {
     return {
       title: "Category Not Found",
-      description: "The requested category could not be found."
+      description: "The requested blog category could not be found.",
     };
   }
-  
-  const baseUrl = process.env.BASE_URL || "https://news.ezydigital.in";
-  
+
+  const baseUrl = process.env.BASE_URL || "https://ezyfinance.info";
+
   return {
-    title: `${categoryData.name} News - Ezy News`,
-    description: `Explore the latest ${categoryData.name} news, explainers, and headlines on Ezy News.`,
-    keywords: `${categoryData.name} news, latest ${categoryData.name} headlines, ${categoryData.name} updates, Ezy News`,
+    title: `${categoryData.name} Blogs | Ezy Finance`,
+    description: `Explore ${categoryData.name} finance blogs, explainers, and practical Hinglish guides on Ezy Finance.`,
     metadataBase: new URL(baseUrl),
     openGraph: {
-      title: `${categoryData.name} - Ezy News`,
-      description: `Explore the latest ${categoryData.name} news, explainers, and headlines on Ezy News.`,
-      url: `${baseUrl}/category/${slug}`,
-      siteName: "Ezy News",
+      title: `${categoryData.name} Blogs | Ezy Finance`,
+      description: `Explore ${categoryData.name} finance blogs, explainers, and practical Hinglish guides on Ezy Finance.`,
+      url: `${baseUrl}/blog/${category}`,
+      siteName: "Ezy Finance",
       images: [
         {
           url: categoryData.thumbnail || "/thumbnail/category.png",
           width: 1200,
           height: 630,
-          alt: categoryData.name
-        }
+          alt: categoryData.name,
+        },
       ],
       locale: "en_IN",
       type: "website",
     },
-    twitter: {
-      card: "summary_large_image",
-      title: `${categoryData.name} - Ezy News`,
-      description: `Explore the latest ${categoryData.name} headlines and updates on Ezy News.`,
-      images: [categoryData.thumbnail || "/thumbnail/category.png"],
-      creator: "@ezydigital",
-    },
-    robots: {
-      index: true,
-      follow: true,
-      googleBot: {
-        index: true,
-        follow: true,
-        "max-video-preview": -1,
-        "max-image-preview": "large",
-        "max-snippet": -1,
-      },
-    },
     alternates: {
-      canonical: `${baseUrl}/category/${slug}`,
+      canonical: `${baseUrl}/blog/${category}`,
     },
   };
 }
 
 export default async function CategoryPage({ params, searchParams }) {
-  // ✅ FIX: Await both params and searchParams (Next.js 15 requirement)
-  const { slug } = await params;
-  const { page: pageParam } = await searchParams;
-  const currentPage = parseInt(pageParam) || 1;
-  
-  const data = await getCategoryPosts(slug, currentPage);
+  const { category } = await params;
+  const resolvedSearchParams = await searchParams;
+  const currentPage = Math.max(1, Number.parseInt(resolvedSearchParams?.page || "1", 10) || 1);
+
+  const data = await getCategoryPosts(category, currentPage);
 
   if (!data) {
     notFound();
   }
 
-  const { category: categoryData, blogs, totalBlogs, totalPages, currentPage: page } = data;
-  const baseUrl = process.env.BASE_URL || "https://news.ezydigital.in";
-
-  // JSON-LD Schema for Category Page
-  const jsonLd = {
-    "@context": "https://schema.org",
-    "@type": "CollectionPage",
-    "name": `${categoryData.name} - Ezy News`,
-    "description": `Explore the latest ${categoryData.name} stories on Ezy News`,
-    "url": `${baseUrl}/category/${slug}`,
-    "isPartOf": {
-      "@type": "WebSite",
-      "name": "Ezy News",
-      "url": baseUrl
-    },
-    "mainEntity": {
-      "@type": "ItemList",
-      "itemListElement": blogs.map((blog, index) => ({
-        "@type": "ListItem",
-        "position": index + 1,
-        "url": `${baseUrl}${generateBlogUrlFromBlog(blog)}`,
-        "name": blog.title
-      }))
-    }
-  };
+  const { category: categoryData, blogs, totalBlogs, totalPages, allCategories } = data;
+  const paginationItems = buildPagination(currentPage, totalPages);
 
   return (
-    <>
-      {/* JSON-LD Schema */}
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-      />
-      
-      <div className="category-page">
-        {/* Category Hero Section */}
-        <section className="category-hero">
-          <div className="container">
-            <div className="category-hero-content">
-              <div className="category-hero-image">
-                <Image
-                  src={categoryData.thumbnail || "/thumbnail/category.png"}
-                  alt={categoryData.name}
-                  width={200}
-                  height={200}
-                  priority
-                  sizes="200px"
-                />
-              </div>
-              <div className="category-hero-info">
-                <h1 className="category-hero-title">{categoryData.name}</h1>
-                <p className="category-hero-description">
-                  Explore the latest {categoryData.name} stories, quick updates, and readable explainers in one place.
-                </p>
-                <div className="category-stats">
-                  <span className="stat-badge">
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
-                      <path d="M4 4H20C21.1 4 22 4.9 22 6V18C22 19.1 21.1 20 20 20H4C2.9 20 2 19.1 2 18V6C2 4.9 2.9 4 4 4Z" stroke="currentColor" strokeWidth="1.5"/>
-                      <path d="M22 6L12 13L2 6" stroke="currentColor" strokeWidth="1.5"/>
-                    </svg>
-                    {totalBlogs} Articles
-                  </span>
-                  <span className="stat-badge">
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
-                      <path d="M12 8V12L15 15M21 12C21 16.9706 16.9706 21 12 21C7.02944 21 3 16.9706 3 12C3 7.02944 7.02944 3 12 3C16.9706 3 21 7.02944 21 12Z" stroke="currentColor" strokeWidth="1.5"/>
-                    </svg>
-                    Updated Recently
-                  </span>
-                </div>
+    <div className="category-page">
+      <section className="category-hero">
+        <div className="container">
+          <div className="category-hero-layout">
+            <div className="category-hero-copy">
+              <span className="section-eyebrow">Category Archive</span>
+              <h1 className="category-hero-title">{categoryData.name} blogs for focused finance learning</h1>
+              <p className="category-hero-description">
+                Is section me sirf {categoryData.name} category ke blog explainers dikh rahe hain. News feed se
+                alag, yahan deeper breakdowns aur practical reading experience maintain kiya gaya hai.
+              </p>
+              <div className="category-stats">
+                <span className="stat-badge">{totalBlogs} blog articles</span>
+                <span className="stat-badge">Dedicated category archive</span>
+                <Link href="/blog" className="stat-badge stat-badge-link">
+                  Back to All Blogs
+                </Link>
               </div>
             </div>
-          </div>
-        </section>
 
-        {/* Blog Listing Section */}
-        <section className="category-blogs-section">
-          <div className="container">
-            {blogs.length > 0 ? (
-              <>
-                <div className="section-header">
-                  <h2 className="section-title">All {categoryData.name} Articles</h2>
-                  <p className="section-subtitle">
-                    Showing {blogs.length} of {totalBlogs} articles
+            <div className="category-hero-visual">
+              <Image
+                src={categoryData.thumbnail || "/thumbnail/category.png"}
+                alt={categoryData.name}
+                width={220}
+                height={220}
+                priority
+              />
+            </div>
+          </div>
+
+          <div className="category-pill-row">
+            {allCategories.slice(0, 10).map((item) => (
+              <Link
+                key={item._id}
+                href={`/blog/${item.slug}`}
+                className={`category-pill ${item.slug === categoryData.slug ? "active" : ""}`}
+              >
+                {item.name}
+              </Link>
+            ))}
+            <Link href="/categories" className="category-pill">
+              View All Categories
+            </Link>
+          </div>
+        </div>
+      </section>
+
+      <section className="category-blogs-section">
+        <div className="container">
+          {blogs.length > 0 ? (
+            <>
+              <div className="section-heading-row">
+                <div>
+                  <span className="section-eyebrow">Latest In {categoryData.name}</span>
+                  <h2 className="section-title">Readable blog explainers in one place</h2>
+                </div>
+                <p className="section-copy">
+                  Page {currentPage} par curated category-specific blog cards dikh rahe hain, without mixing news posts.
+                </p>
+              </div>
+
+              <div className="blogs-grid">
+                {blogs.map((blog, index) => (
+                  <BlogCard key={blog._id} blog={blog} featured={currentPage === 1 && index === 0} />
+                ))}
+              </div>
+
+              {totalPages > 1 ? (
+                <div className="pagination-container">
+                  <div className="pagination">
+                    {currentPage > 1 ? (
+                      <Link href={`/blog/${categoryData.slug}?page=${currentPage - 1}`} className="pagination-link">
+                        Previous
+                      </Link>
+                    ) : (
+                      <span className="pagination-link disabled">Previous</span>
+                    )}
+
+                    <div className="pagination-pages">
+                      {paginationItems.map((item, index) =>
+                        item === "..." ? (
+                          <span key={`ellipsis-${index}`} className="pagination-ellipsis">
+                            ...
+                          </span>
+                        ) : (
+                          <Link
+                            key={item}
+                            href={`/blog/${categoryData.slug}?page=${item}`}
+                            className={`pagination-page ${item === currentPage ? "active" : ""}`}
+                          >
+                            {item}
+                          </Link>
+                        )
+                      )}
+                    </div>
+
+                    {currentPage < totalPages ? (
+                      <Link href={`/blog/${categoryData.slug}?page=${currentPage + 1}`} className="pagination-link">
+                        Next
+                      </Link>
+                    ) : (
+                      <span className="pagination-link disabled">Next</span>
+                    )}
+                  </div>
+
+                  <p className="pagination-info">
+                    {categoryData.name} archive · page {currentPage} of {totalPages}
                   </p>
                 </div>
-                
-                <Suspense fallback={<LoadingSkeleton />}>
-                  <div className="blogs-grid">
-                    {blogs.map((blog) => (
-                      <BlogCard key={blog._id} blog={blog} />
-                    ))}
-                  </div>
-                </Suspense>
-
-                {/* Pagination */}
-                {totalPages > 1 && (
-                  <div className="pagination-container">
-                    <div className="pagination">
-                      {page > 1 && (
-                        <a href={`/category/${slug}?page=${page - 1}`} className="pagination-prev">
-                          <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
-                            <path d="M15 18L9 12L15 6" stroke="currentColor" strokeWidth="2" strokeLinecap="round"/>
-                          </svg>
-                          Previous
-                        </a>
-                      )}
-                      
-                      <div className="pagination-pages">
-                        {[...Array(totalPages)].map((_, i) => {
-                          const pageNum = i + 1;
-                          // Show first, last, and pages around current
-                          if (
-                            pageNum === 1 ||
-                            pageNum === totalPages ||
-                            (pageNum >= page - 2 && pageNum <= page + 2)
-                          ) {
-                            return (
-                              <a
-                                key={i}
-                                href={`/category/${slug}?page=${pageNum}`}
-                                className={`pagination-page ${pageNum === page ? 'active' : ''}`}
-                              >
-                                {pageNum}
-                              </a>
-                            );
-                          }
-                          // Show ellipsis for gaps
-                          if (pageNum === page - 3 || pageNum === page + 3) {
-                            return <span key={i} className="pagination-ellipsis">...</span>;
-                          }
-                          return null;
-                        })}
-                      </div>
-                      
-                      {page < totalPages && (
-                        <a href={`/category/${slug}?page=${page + 1}`} className="pagination-next">
-                          Next
-                          <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
-                            <path d="M9 18L15 12L9 6" stroke="currentColor" strokeWidth="2" strokeLinecap="round"/>
-                          </svg>
-                        </a>
-                      )}
-                    </div>
-                    
-                    <div className="pagination-info">
-                      Page {page} of {totalPages} • {totalBlogs} total articles
-                    </div>
-                  </div>
-                )}
-              </>
-            ) : (
-              <div className="no-blogs">
-                <svg width="80" height="80" viewBox="0 0 24 24" fill="none">
-                  <path d="M4 4H20C21.1 4 22 4.9 22 6V18C22 19.1 21.1 20 20 20H4C2.9 20 2 19.1 2 18V6C2 4.9 2.9 4 4 4Z" stroke="#dc2626" strokeWidth="1.5"/>
-                  <path d="M22 6L12 13L2 6" stroke="#dc2626" strokeWidth="1.5"/>
-                </svg>
-                <h3>No Articles Yet</h3>
-                <p>Check back soon for new {categoryData.name} articles!</p>
-                <Link href="/" className="btn-primary">Browse Other Categories</Link>
-              </div>
-            )}
-          </div>
-        </section>
-      </div>
-    </>
+              ) : null}
+            </>
+          ) : (
+            <div className="no-blogs">
+              <h3>No blog articles in this category yet</h3>
+              <p>Admin panel se is category me blog generate hoga to woh yahin show hoga.</p>
+              <Link href="/blog" className="empty-link">
+                Explore All Blogs
+              </Link>
+            </div>
+          )}
+        </div>
+      </section>
+    </div>
   );
 }

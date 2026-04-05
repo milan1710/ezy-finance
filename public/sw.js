@@ -1,11 +1,11 @@
 self.addEventListener("push", (event) => {
   const payload = event.data ? event.data.json() : {};
-  const title = payload.title || "Ezy News";
+  const title = payload.title || "Ezy Finance";
   const options = {
-    body: payload.body || "Latest news update available.",
+    body: payload.body || "Latest finance update available.",
     icon: payload.icon || "/favicon.svg",
     badge: payload.badge || "/favicon.svg",
-    tag: payload.tag || "ezy-news-update",
+    tag: payload.tag || "ezy-finance-update",
     data: payload.data || {},
     renotify: true,
   };

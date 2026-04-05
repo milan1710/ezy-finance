@@ -17,10 +17,17 @@ import {
   getAuthorName,
   getCanonicalImageUrl,
 } from "@/lib/publishing";
+import { getNewsFilter } from "@/lib/content-type";
 import { generateBlogUrlFromBlog, getCategoryName, getCategorySlug } from "@/utils/slugify";
 import "./news-detail.css";
 
 export const dynamic = "force-dynamic";
+const NEXT_IMAGE_ALLOWED_HOSTS = new Set([
+  "c.ndtvimg.com",
+  "i.ndtvimg.com",
+  "images.unsplash.com",
+  "plus.unsplash.com",
+]);
 
 function extractText(html, maxLength = 160) {
   if (!html) return "";
@@ -28,15 +35,64 @@ function extractText(html, maxLength = 160) {
   return plainText.length > maxLength ? `${plainText.slice(0, maxLength)}...` : plainText;
 }
 
+function canUseNextImage(src = "") {
+  const value = String(src || "").trim();
+
+  if (!value) {
+    return false;
+  }
+
+  if (value.startsWith("/")) {
+    return true;
+  }
+
+  try {
+    const parsed = new URL(value);
+    return NEXT_IMAGE_ALLOWED_HOSTS.has(parsed.hostname);
+  } catch {
+    return false;
+  }
+}
+
+function SafeNewsImage({ src, alt, className, sizes, priority = false }) {
+  if (!src) {
+    return null;
+  }
+
+  if (canUseNextImage(src)) {
+    return (
+      <Image
+        className={className}
+        src={src}
+        alt={alt}
+        fill
+        sizes={sizes}
+        priority={priority}
+      />
+    );
+  }
+
+  return (
+    // External news images can come from arbitrary RSS hosts, so we intentionally bypass Next image optimization here.
+    // eslint-disable-next-line @next/next/no-img-element
+    <img
+      className={className}
+      src={src}
+      alt={alt}
+      loading={priority ? "eager" : "lazy"}
+    />
+  );
+}
+
 function injectInternalLinks(content, post, relatedPosts = []) {
-  if ((content.match(/https:\/\/news\.ezydigital\.in\//g) || []).length >= 2) {
+  if ((content.match(/https:\/\/ezyfinance\.info\//g) || []).length >= 2) {
     return content;
   }
 
   const links = [
-    `<a href="https://news.ezydigital.in/">latest breaking news</a>`,
-    `<a href="https://news.ezydigital.in/category/${getCategorySlug(post.category)}">${getCategoryName(post.category)} news section</a>`,
-    ...relatedPosts.slice(0, 2).map((related) => `<a href="https://news.ezydigital.in${generateBlogUrlFromBlog(related)}">${related.title}</a>`),
+    `<a href="https://ezyfinance.info/">latest finance news</a>`,
+    `<a href="https://ezyfinance.info/category/${getCategorySlug(post.category)}">${getCategoryName(post.category)} news section</a>`,
+    ...relatedPosts.slice(0, 2).map((related) => `<a href="https://ezyfinance.info${generateBlogUrlFromBlog(related)}">${related.title}</a>`),
   ];
 
   return content.replace(
@@ -46,7 +102,7 @@ function injectInternalLinks(content, post, relatedPosts = []) {
 }
 
 function generateNewsSchema(post, relatedPosts = []) {
-  const baseUrl = "https://news.ezydigital.in";
+  const baseUrl = "https://ezyfinance.info";
   const imageUrl = getCanonicalImageUrl(post);
   return {
     "@context": "https://schema.org",
@@ -90,7 +146,7 @@ function generateNewsSchema(post, relatedPosts = []) {
 export async function generateMetadata({ params }) {
   const { slug } = await params;
   await dbConnect();
-  const post = await Blog.findOne({ slug }).lean();
+  const post = await Blog.findOne(getNewsFilter({ slug })).lean();
 
   if (!post) {
     return {
@@ -100,7 +156,7 @@ export async function generateMetadata({ params }) {
   }
 
   const description = extractText(post.content, 160);
-  const canonicalUrl = `https://news.ezydigital.in${generateBlogUrlFromBlog(post)}`;
+  const canonicalUrl = `https://ezyfinance.info${generateBlogUrlFromBlog(post)}`;
   const imageUrl = getCanonicalImageUrl(post);
 
   return {
@@ -136,14 +192,14 @@ export default async function NewsDetailPage({ params }) {
   let loadError = false;
 
   try {
-    post = await Blog.findOne({ slug }).lean();
+    post = await Blog.findOne(getNewsFilter({ slug })).lean();
 
     if (post) {
-      relatedPosts = await Blog.find({
+      relatedPosts = await Blog.find(getNewsFilter({
         category: post.category,
         slug: { $ne: post.slug },
         image: { $exists: true, $ne: "" },
-      })
+      }))
         .sort({ publishedAt: -1, createdAt: -1 })
         .limit(5)
         .lean();
@@ -165,7 +221,7 @@ export default async function NewsDetailPage({ params }) {
   const articleContent = injectInternalLinks(post.content, post, relatedPosts);
   const articleBlocks = getArticleBlocks(articleContent);
   const schema = generateNewsSchema(post, relatedPosts);
-  const shareUrl = `https://news.ezydigital.in${generateBlogUrlFromBlog(post)}`;
+  const shareUrl = `https://ezyfinance.info${generateBlogUrlFromBlog(post)}`;
   const smartlinkConfig = ADSTERRA_EXTRAS.find((item) => item.id === "smartlink");
 
   return (
@@ -203,11 +259,10 @@ export default async function NewsDetailPage({ params }) {
 
           {image ? (
             <div className="news-image-wrap">
-              <Image
+              <SafeNewsImage
                 className="news-image"
                 src={image}
                 alt={post.title}
-                fill
                 sizes="(max-width: 768px) 100vw, 700px"
                 priority
               />

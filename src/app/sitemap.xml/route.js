@@ -1,9 +1,10 @@
+import { SITE_URL } from "@/lib/config";
 import { buildXmlCacheControl } from "@/lib/publishing";
 
 export const revalidate = 300;
 
 export async function GET() {
-  const baseUrl = "https://news.ezydigital.in";
+  const baseUrl = SITE_URL;
   const currentDate = new Date().toISOString();
   const sitemap = `<?xml version="1.0" encoding="UTF-8"?>
 <sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">

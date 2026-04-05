@@ -1,3 +1,5 @@
+import { SITE_URL } from "@/lib/config";
+
 export default function robots() {
   return {
     rules: [
@@ -6,12 +8,11 @@ export default function robots() {
         allow: "/",
       },
     ],
-    host: "https://news.ezydigital.in",
+    host: SITE_URL,
     sitemap: [
-      "https://news.ezydigital.in/sitemap.xml",
-      "https://news.ezydigital.in/page-sitemap.xml",
-      "https://news.ezydigital.in/news-sitemap.xml",
-      "https://news.ezydigital.in/feed.xml",
+      `${SITE_URL}/sitemap.xml`,
+      `${SITE_URL}/page-sitemap.xml`,
+      `${SITE_URL}/news-sitemap.xml`,
     ],
   };
 }

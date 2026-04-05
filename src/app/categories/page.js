@@ -3,6 +3,7 @@ import Image from "next/image";
 import connectDB from "@/lib/mongodb";
 import Category from "@/models/Category";
 import Blog from "@/models/Blog";
+import { getNewsFilter } from "@/lib/content-type";
 import { Suspense } from "react";
 import "./categories.css";
 
@@ -33,7 +34,7 @@ async function getAllCategories() {
   // Get blog count for each category
   const categoriesWithCount = await Promise.all(
     serializedCategories.map(async (category) => {
-      const blogCount = await Blog.countDocuments({ category: category.name });
+      const blogCount = await Blog.countDocuments(getNewsFilter({ category: category.name }));
       return {
         ...category,
         blogCount
@@ -46,25 +47,25 @@ async function getAllCategories() {
 
 // Generate metadata for SEO
 export async function generateMetadata() {
-  const baseUrl = process.env.BASE_URL || "https://news.ezydigital.in";
+  const baseUrl = process.env.BASE_URL || "https://ezyfinance.info";
   
   return {
-    title: "All Categories - Ezy News",
-    description: "Explore all news categories on Ezy News, from India and World to Tech, Business, and Sports.",
-    keywords: "news categories, India news, world news, tech news, business news, sports news",
-    authors: [{ name: "Ezy News" }],
+    title: "All Categories - Ezy Finance",
+    description: "Explore all finance categories on Ezy Finance, from stock market and IPO to crypto, business, and banking.",
+    keywords: "finance categories, stock market news, ipo news, crypto news, business news, banking news",
+    authors: [{ name: "Ezy Finance" }],
     metadataBase: new URL(baseUrl),
     openGraph: {
-      title: "All Categories - Ezy News",
-      description: "Explore all news sections on Ezy News and browse stories by topic.",
+      title: "All Categories - Ezy Finance",
+      description: "Explore all finance sections on Ezy Finance and browse stories by topic.",
       url: `${baseUrl}/categories`,
-      siteName: "Ezy News",
+      siteName: "Ezy Finance",
       images: [
         {
           url: "/thumbnail/category.png",
           width: 1200,
           height: 630,
-          alt: "Ezy News Categories"
+          alt: "Ezy Finance Categories"
         }
       ],
       locale: "en_IN",
@@ -72,10 +73,10 @@ export async function generateMetadata() {
     },
     twitter: {
       card: "summary_large_image",
-      title: "All Categories - Ezy News",
-      description: "Explore all news categories and browse stories by topic.",
+      title: "All Categories - Ezy Finance",
+      description: "Explore all finance categories and browse stories by topic.",
       images: ["/thumbnail/category.png"],
-      creator: "@ezydigital",
+      creator: "@ezyfinance",
     },
     robots: {
       index: true,
@@ -96,18 +97,18 @@ export async function generateMetadata() {
 
 export default async function CategoriesPage() {
   const categories = await getAllCategories();
-  const baseUrl = process.env.BASE_URL || "https://news.ezydigital.in";
+  const baseUrl = process.env.BASE_URL || "https://ezyfinance.info";
 
   // JSON-LD Schema for Categories Page
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "CollectionPage",
-    "name": "All Categories - Ezy News",
-    "description": "Explore all news categories and browse stories by topic",
+    "name": "All Categories - Ezy Finance",
+    "description": "Explore all finance categories and browse stories by topic",
     "url": `${baseUrl}/categories`,
     "isPartOf": {
       "@type": "WebSite",
-      "name": "Ezy News",
+      "name": "Ezy Finance",
       "url": baseUrl
     },
     "mainEntity": {
@@ -117,7 +118,7 @@ export default async function CategoriesPage() {
         "position": index + 1,
         "name": category.name,
         "url": `${baseUrl}/category/${category.slug}`,
-        "description": `Explore ${category.name} stories on Ezy News`
+        "description": `Explore ${category.name} stories on Ezy Finance`
       }))
     }
   };
@@ -137,7 +138,7 @@ export default async function CategoriesPage() {
             <div className="hero-content">
               <h1 className="hero-title">Explore All Categories</h1>
               <p className="hero-description">
-                Browse every news section and jump straight into the topics you follow most
+                Browse every finance section and jump straight into the topics you follow most
               </p>
               <div className="hero-stats">
                 <span className="stat">
@@ -222,8 +223,8 @@ export default async function CategoriesPage() {
         <section className="newsletter-section">
           <div className="container">
             <div className="newsletter-content">
-              <h3>Subscribe to News Alerts</h3>
-              <p>Get the latest headlines and category updates delivered to your inbox</p>
+              <h3>Subscribe to Finance Alerts</h3>
+              <p>Get the latest market headlines and category updates delivered to your inbox</p>
               <form className="newsletter-form" action="/api/newsletter" method="POST">
                 <input 
                   type="email" 

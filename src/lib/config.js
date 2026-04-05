@@ -24,8 +24,10 @@ export const PORT = getEnv("PORT", "3200");
 export const AI_API_URL = getEnv("AI_API_URL", "https://api.deepseek.com/v1/chat/completions");
 export const UNSPLASH_ACCESS_KEY = getEnv("UNSPLASH_ACCESS_KEY", "");
 export const CRON_SCHEDULE = getEnv("CRON_SCHEDULE", "0 * * * *");
-export const DEFAULT_TITLE = getEnv("DEFAULT_TITLE", "Ezy News");
-export const DEFAULT_DESCRIPTION = getEnv("DEFAULT_DESCRIPTION", "Latest breaking news in Hinglish covering India, world, tech, business, and sports.");
+export const SITE_NAME = getEnv("SITE_NAME", "Ezy Finance");
+export const SITE_DOMAIN = getEnv("SITE_DOMAIN", "ezyfinance.info");
+export const DEFAULT_TITLE = getEnv("DEFAULT_TITLE", SITE_NAME);
+export const DEFAULT_DESCRIPTION = getEnv("DEFAULT_DESCRIPTION", "Latest finance and business news in Hinglish covering stock market, IPO, crypto, banking, and market updates.");
 export const AUTHOR_NAME = getEnv("AUTHOR_NAME", "Milan Soni");
 export const AUTHOR_EMAIL = getEnv("AUTHOR_EMAIL", "kansaramilan1710@gmail.com");
 export const GOOGLE_SITE_VERIFICATION = getEnv("GOOGLE_SITE_VERIFICATION", "");
@@ -35,6 +37,16 @@ export const BING_INDEXNOW_ENABLED = getEnv("BING_INDEXNOW_ENABLED", "false");
 export const BING_INDEXNOW_KEY = getEnv("BING_INDEXNOW_KEY", "");
 export const BING_INDEXNOW_ENDPOINT = getEnv("BING_INDEXNOW_ENDPOINT", "https://api.indexnow.org/indexnow");
 export const BING_INDEXNOW_KEY_PATH = getEnv("BING_INDEXNOW_KEY_PATH", "/bing-indexnow-key.txt");
+export const X_HANDLE = getEnv("X_HANDLE", "@ezyfinance");
+export const GOOGLE_NEWS_LANGUAGE = getEnv("GOOGLE_NEWS_LANGUAGE", "en");
+export const RSS_FEED_LANGUAGE = getEnv("RSS_FEED_LANGUAGE", "en-IN");
+export const PRIMARY_FINANCE_CATEGORIES = [
+  "Stock Market",
+  "IPO",
+  "Crypto",
+  "Business",
+  "Banking & Finance",
+];
 
 export function getMongoDbUri() {
   return requireServerEnv("MONGODB_URI");

@@ -2,6 +2,7 @@ import dbConnect from "@/lib/mongodb";
 import Blog from "@/models/Blog";
 import Image from "next/image";
 import Link from "next/link";
+import { getNewsFilter } from "@/lib/content-type";
 import { generateBlogUrlFromBlog, getCategoryName } from "@/utils/slugify";
 import "./category-page.css";
 
@@ -29,11 +30,11 @@ export async function generateMetadata({ params }) {
   const category = toCategoryName(slug);
 
   return {
-    title: `${category} News - Ezy News`,
-    description: `Latest ${category} news, headlines, and updates on Ezy News.`,
+    title: `${category} News - Ezy Finance`,
+    description: `Latest ${category} news, headlines, and updates on Ezy Finance.`,
     openGraph: {
-      title: `${category} News - Ezy News`,
-      description: `Read the latest ${category} updates on Ezy News.`,
+      title: `${category} News - Ezy Finance`,
+      description: `Read the latest ${category} updates on Ezy Finance.`,
     },
   };
 }
@@ -43,9 +44,9 @@ export default async function CategoryPage({ params }) {
   const category = toCategoryName(slug);
 
   await dbConnect();
-  const newsList = await Blog.find({
+  const newsList = await Blog.find(getNewsFilter({
     category: new RegExp(`^${category}$`, "i"),
-  })
+  }))
     .sort({ publishedAt: -1, createdAt: -1 })
     .limit(24)
     .lean();
@@ -58,7 +59,7 @@ export default async function CategoryPage({ params }) {
           <h1>{category} News</h1>
           <p>
             Read the latest {category.toLowerCase()} stories in a clean newsroom layout with
-            fast scanning, strong visuals, and mobile-first readability.
+            fast scanning, strong visuals, and mobile-first readability for finance readers.
           </p>
         </div>
 
@@ -82,7 +83,7 @@ export default async function CategoryPage({ params }) {
                   <p>{news.content?.replace(/<[^>]+>/g, "").slice(0, 150)}...</p>
                   <div className="category-news-meta">
                     <span>{formatDate(news.publishedAt || news.createdAt)}</span>
-                    {news.source ? <span className="category-news-source">Source: NDTV</span> : null}
+                    {news.source ? <span className="category-news-source">Source: RSS Feed</span> : null}
                   </div>
                 </div>
               </Link>

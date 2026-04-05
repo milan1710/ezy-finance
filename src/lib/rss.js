@@ -8,10 +8,10 @@ const parser = new Parser({
 });
 
 /**
- * Fetch and parse NDTV RSS.
+ * Fetch and parse configured RSS feed.
  * Returns RSS-native image first and only falls back to empty string.
  */
-export async function fetchNdtvNews(sourceKey) {
+export async function fetchRssNews(sourceKey) {
   const source = getRssSourceByKey(sourceKey);
 
   if (!source) {
@@ -51,7 +51,7 @@ export async function fetchNdtvNews(sourceKey) {
       };
     });
   } catch (err) {
-    console.error(`Failed to fetch NDTV RSS for ${sourceKey}:`, err);
+    console.error(`Failed to fetch RSS for ${sourceKey}:`, err);
     return [];
   }
 }

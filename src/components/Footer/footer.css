@@ -1,41 +1,61 @@
 .footer {
-  margin-top: 72px;
+  position: relative;
+  margin-top: 88px;
+  overflow: hidden;
   background:
-    radial-gradient(circle at top left, rgba(229, 9, 20, 0.14), transparent 26%),
-    linear-gradient(180deg, #111111 0%, #16181d 100%);
-  color: rgba(255, 255, 255, 0.75);
+    radial-gradient(circle at top left, rgba(229, 9, 20, 0.18), transparent 22%),
+    radial-gradient(circle at top right, rgba(255, 255, 255, 0.06), transparent 18%),
+    linear-gradient(180deg, #0d121a 0%, #131a26 100%);
+  color: rgba(255, 255, 255, 0.76);
+}
+
+.footer::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(90deg, rgba(255, 255, 255, 0.04) 1px, transparent 1px),
+    linear-gradient(rgba(255, 255, 255, 0.04) 1px, transparent 1px);
+  background-size: 34px 34px;
+  opacity: 0.12;
 }
 
 .footer-container {
+  position: relative;
+  z-index: 1;
   width: min(var(--site-width), calc(100% - 48px));
   margin: 0 auto;
-  padding: 58px 0 30px;
+  padding: 68px 0 34px;
 }
 
 .footer-grid {
   display: grid;
-  grid-template-columns: minmax(0, 1.4fr) repeat(3, minmax(0, 1fr));
+  grid-template-columns: minmax(0, 1.6fr) repeat(3, minmax(0, 1fr));
   gap: 34px;
 }
 
 .footer-logo {
-  display: inline-block;
-  margin-bottom: 16px;
-  font-size: 1.6rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 18px;
+  font-size: 1.75rem;
   font-weight: 800;
   color: #ffffff;
 }
 
 .footer-brand p {
-  max-width: 420px;
+  max-width: 430px;
   color: rgba(255, 255, 255, 0.72);
-  line-height: 1.75;
+  line-height: 1.8;
 }
 
 .footer-column h3 {
   color: #ffffff;
-  font-size: 1rem;
-  margin-bottom: 16px;
+  font-size: 0.96rem;
+  margin-bottom: 18px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
 }
 
 .footer-column a {
@@ -47,7 +67,7 @@
 
 .footer-column a:hover {
   color: #ffffff;
-  transform: translateX(2px);
+  transform: translateX(3px);
 }
 
 .footer-socials {
@@ -58,15 +78,15 @@
 
 .footer-socials a {
   margin: 0;
-  padding: 10px 14px;
+  padding: 11px 15px;
   border-radius: 999px;
   border: 1px solid rgba(255, 255, 255, 0.12);
   background: rgba(255, 255, 255, 0.04);
 }
 
 .footer-bottom {
-  margin-top: 36px;
-  padding-top: 20px;
+  margin-top: 40px;
+  padding-top: 22px;
   border-top: 1px solid rgba(255, 255, 255, 0.1);
   display: flex;
   align-items: center;
@@ -84,7 +104,7 @@
 @media (max-width: 640px) {
   .footer-container {
     width: min(var(--site-width), calc(100% - 32px));
-    padding: 40px 0 24px;
+    padding: 46px 0 24px;
   }
 
   .footer-grid {

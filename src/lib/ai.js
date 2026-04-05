@@ -240,7 +240,7 @@ function hasRequiredStructure(content = "") {
     /<h2>\s*Iska Impact Kya Hoga\s*<\/h2>/i,
     /<h2>\s*Ready to Grow\?\s*<\/h2>/i,
     /<h2>\s*Conclusion\s*<\/h2>/i,
-    /Read full news on NDTV/i,
+    /Read full source report/i,
   ];
 
   return requiredPatterns.every((pattern) => pattern.test(content));
@@ -254,9 +254,9 @@ function ensureReadyToGrowSection(content = "") {
   const section = `
 <section>
   <h2>Ready to Grow?</h2>
-  <p>Agar aapko real results chahiye, toh aap <a href="https://ezydigital.in/" target="_blank" rel="noopener noreferrer">digital marketing experts</a> se connect kar sakte ho.</p>
-  <p>Ya phir aap khud try karna chahte ho toh <a href="https://ai.ezydigital.in/" target="_blank" rel="noopener noreferrer">AI content generator</a> use karo aur apna content automate karo.</p>
-  <p>YouTube grow karna hai? <a href="https://ai.ezydigital.in/blog" target="_blank" rel="noopener noreferrer">YouTube growth strategies</a> check karo.</p>
+  <p>Agar aap market ko aur closely track karna chahte ho, toh <a href="https://ezyfinance.info/" target="_blank" rel="noopener noreferrer">latest finance homepage</a> check kar sakte ho.</p>
+  <p>Category wise updates ke liye <a href="https://ezyfinance.info/categories" target="_blank" rel="noopener noreferrer">finance categories</a> explore karo.</p>
+  <p>Specific sector stories ke liye <a href="https://ezyfinance.info/category/stock-market" target="_blank" rel="noopener noreferrer">stock market section</a> aur <a href="https://ezyfinance.info/category/crypto" target="_blank" rel="noopener noreferrer">crypto section</a> bhi dekh sakte ho.</p>
 </section>`;
 
   return content.replace(/<\/article>\s*$/i, `${section}</article>`);
@@ -265,10 +265,10 @@ function ensureReadyToGrowSection(content = "") {
 function ensureSourceSection(content = "", sourceUrl = "#") {
   const safeSourceUrl = sourceUrl || "#";
 
-  if (/Read full news on NDTV/i.test(content)) {
+  if (/Read full source report/i.test(content)) {
     return content.replace(
-      /<a href="[^"]*"([^>]*)>\s*Read full news on NDTV\s*<\/a>/i,
-      `<a href="${safeSourceUrl}" target="_blank" rel="nofollow noopener noreferrer"$1>Read full news on NDTV</a>`
+      /<a href="[^"]*"([^>]*)>\s*Read full source report\s*<\/a>/i,
+      `<a href="${safeSourceUrl}" target="_blank" rel="nofollow noopener noreferrer"$1>Read full source report</a>`
     );
   }
 
@@ -276,7 +276,7 @@ function ensureSourceSection(content = "", sourceUrl = "#") {
 <section>
   <h2>Source</h2>
   <p>
-    <a href="${safeSourceUrl}" target="_blank" rel="nofollow noopener noreferrer">Read full news on NDTV</a>
+    <a href="${safeSourceUrl}" target="_blank" rel="nofollow noopener noreferrer">Read full source report</a>
   </p>
 </section>`;
 
@@ -308,7 +308,7 @@ function expandShortArticleLocally(content, { title, description, category, sour
   <h2>Readers Ke Liye Takeaway</h2>
   <p>Reader ke liye sabse important baat yeh hai ki is story ko sirf headline tak limited na rakha jaye. Jab tak official updates, source details aur related context ko saath me nahi dekha jata, tab tak story ka full impact samajhna mushkil rehta hai. Isi wajah se humne is article me context, highlights aur impact ko alag-alag sections me break kiya hai.</p>
   <p>Aane wale samay me agar is case me koi naya official statement, legal action, political reaction, ya ground-level update saamne aata hai, toh woh is story ko aur bhi important bana sakta hai. Isi liye aise developments ko follow karte waqt trusted coverage aur original source dono dekhna best rehta hai.</p>
-  <p>Latest update ke liye aap hamare <a href="https://news.ezydigital.in/">latest breaking news</a> section, <a href="https://news.ezydigital.in/categories">news categories</a> page, aur original source ke liye <a href="${sourceUrl}" target="_blank" rel="nofollow noopener noreferrer">Read full news on NDTV</a> bhi check kar sakte hain.</p>
+  <p>Latest update ke liye aap hamare <a href="https://ezyfinance.info/">latest finance news</a> section, <a href="https://ezyfinance.info/categories">finance categories</a> page, aur original source ke liye <a href="${sourceUrl}" target="_blank" rel="nofollow noopener noreferrer">Read full source report</a> bhi check kar sakte hain.</p>
 </section>`;
 
   return content.replace(/<\/article>\s*$/i, `${localExpansion}</article>`);
@@ -345,11 +345,11 @@ async function callAiChat(apiUrl, apiKey, messages, timeoutMs = 90000) {
   }
 }
 
-function buildTitlePrompt({ title, description, category }) {
+function buildTitlePrompt({ title, description, category, contentLabel = "news" }) {
   const currentYear = getCurrentYear();
   const sourceContext = `${title} ${description || title}`;
 
-  return `Tum ek Hindi-English news editor ho.
+  return `Tum ek Hindi-English ${contentLabel} editor ho.
 
 TASK:
 - Neeche diye gaye English/source title ko Hinglish me rewrite karo
@@ -376,14 +376,14 @@ CATEGORY:
 ${category || "General"}`;
 }
 
-function buildExpansionPrompt({ title, description, sourceUrl, category, currentHtml, currentWordCount }) {
+function buildExpansionPrompt({ title, description, sourceUrl, category, currentHtml, currentWordCount, contentLabel = "news" }) {
   const currentYear = getCurrentYear();
   const sourceContext = `${title} ${description || title}`;
 
   return `Neeche diya gaya article structure sahi hai lekin words kam hain.
 
 TASK:
-- Isi article ko expand karo
+- Isi ${contentLabel} article ko expand karo
 - Final output 1000 se 1200 words ke beech ho
 - Existing HTML structure ko maintain karo
 - Same facts aur same source context rakho
@@ -413,11 +413,11 @@ CURRENT HTML:
 ${currentHtml}`;
 }
 
-function buildPrompt({ sourceTitle, articleTitle, description, sourceUrl, category }) {
+function buildPrompt({ sourceTitle, articleTitle, description, sourceUrl, category, contentLabel = "news" }) {
   const currentYear = getCurrentYear();
   const sourceContext = `${sourceTitle} ${description || sourceTitle}`;
 
-  return `Write a detailed SEO optimized Hinglish news article.
+  return `Write a detailed SEO optimized Hinglish ${contentLabel} article.
 
 SOURCE TOPIC:
 ${sourceTitle}
@@ -499,9 +499,9 @@ STRICT HTML STRUCTURE:
 
   <section>
     <h2>Ready to Grow?</h2>
-    <p>Agar aapko real results chahiye, toh aap <a href="https://ezydigital.in/" target="_blank" rel="noopener noreferrer">digital marketing experts</a> se connect kar sakte ho.</p>
-    <p>Ya phir aap khud try karna chahte ho toh <a href="https://ai.ezydigital.in/" target="_blank" rel="noopener noreferrer">AI content generator</a> use karo aur apna content automate karo.</p>
-    <p>YouTube grow karna hai? <a href="https://ai.ezydigital.in/blog" target="_blank" rel="noopener noreferrer">YouTube growth strategies</a> check karo.</p>
+    <p>Agar aap market ko aur closely track karna chahte ho, toh <a href="https://ezyfinance.info/" target="_blank" rel="noopener noreferrer">latest finance homepage</a> check kar sakte ho.</p>
+    <p>Category wise updates ke liye <a href="https://ezyfinance.info/categories" target="_blank" rel="noopener noreferrer">finance categories</a> explore karo.</p>
+    <p>Specific sector stories ke liye <a href="https://ezyfinance.info/category/stock-market" target="_blank" rel="noopener noreferrer">stock market section</a> aur <a href="https://ezyfinance.info/category/crypto" target="_blank" rel="noopener noreferrer">crypto section</a> bhi dekh sakte ho.</p>
   </section>
 
   <section>
@@ -511,19 +511,19 @@ STRICT HTML STRUCTURE:
 
   <section>
     <h2>Source</h2>
-    <p><a href="${sourceUrl}" target="_blank" rel="nofollow noopener noreferrer">Read full news on NDTV</a></p>
+    <p><a href="${sourceUrl}" target="_blank" rel="nofollow noopener noreferrer">Read full source report</a></p>
   </section>
 </article>
 
 IMPORTANT:
 - Internal links naturally fit hone chahiye, spam nahi
-- Source link me exactly NDTV source URL use karo
+- Source link me exactly original source URL use karo
 - Output ka first tag <article> aur last tag </article> hona chahiye
 - Headline factual ho, clickbait nahi
 ${buildFigureSafetyInstructions(sourceContext)}`;
 }
 
-async function generateSeoArticle({ title, description, sourceUrl = "#", category = "General", debug = false }) {
+async function generateSeoArticle({ title, description, sourceUrl = "#", category = "General", debug = false, contentLabel = "news" }) {
   const apiKey = process.env.AI_API_KEY;
   const apiUrl = process.env.AI_API_URL;
 
@@ -542,7 +542,7 @@ async function generateSeoArticle({ title, description, sourceUrl = "#", categor
       const rawTitle = await callAiChat(apiUrl, apiKey, [
         {
           role: "system",
-          content: "You rewrite English news headlines into natural Roman Hindi dominant Hinglish headlines. Return only one clean title line.",
+          content: `You rewrite English ${contentLabel} headlines into natural Roman Hindi dominant Hinglish headlines. Return only one clean title line.`,
         },
         {
           role: "user",
@@ -550,6 +550,7 @@ async function generateSeoArticle({ title, description, sourceUrl = "#", categor
             title: safeSourceTitle,
             description: safeDescription,
             category,
+            contentLabel,
           }),
         },
       ], 30000);
@@ -585,7 +586,7 @@ async function generateSeoArticle({ title, description, sourceUrl = "#", categor
       const rawContent = await callAiChat(apiUrl, apiKey, [
         {
           role: "system",
-          content: "You are a senior SEO news writer for a Hinglish news site. Write in Roman Hindi dominant Hinglish and return only clean HTML.",
+          content: `You are a senior SEO ${contentLabel} writer for a Hinglish finance site. Write in Roman Hindi dominant Hinglish and return only clean HTML.`,
         },
         {
           role: "user",
@@ -595,6 +596,7 @@ async function generateSeoArticle({ title, description, sourceUrl = "#", categor
             description: safeDescription,
             sourceUrl,
             category,
+            contentLabel,
           }),
         },
       ]);
@@ -638,7 +640,7 @@ async function generateSeoArticle({ title, description, sourceUrl = "#", categor
         const expandedContent = await callAiChat(apiUrl, apiKey, [
         {
           role: "system",
-          content: "You are a senior SEO news writer. Expand the article in Roman Hindi dominant Hinglish while preserving HTML structure. Return only clean HTML.",
+          content: `You are a senior SEO ${contentLabel} writer. Expand the article in Roman Hindi dominant Hinglish while preserving HTML structure. Return only clean HTML.`,
           },
           {
             role: "user",
@@ -649,6 +651,7 @@ async function generateSeoArticle({ title, description, sourceUrl = "#", categor
               category,
               currentHtml: finalContent,
               currentWordCount: wordCount,
+              contentLabel,
             }),
           },
         ], 90000);
@@ -737,6 +740,7 @@ export async function generateHinglishArticle(title, description, options = {}) 
     sourceUrl: options.sourceUrl || "#",
     category: options.category || "General",
     debug: !!options.debug,
+    contentLabel: "news",
   });
 }
 
@@ -747,5 +751,6 @@ export async function generateBlog(topic, category = "General", options = {}) {
     sourceUrl: options.sourceUrl || "#",
     category,
     debug: !!options.debug,
+    contentLabel: "blog",
   });
 }

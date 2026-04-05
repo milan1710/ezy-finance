@@ -1,4 +1,4 @@
-
+import { Lora, Source_Sans_3 } from "next/font/google";
 import Navbar from "@/components/Navbar/Navbar";
 import Footer from "@/components/Footer/Footer";
 import AdsterraBanner from "@/components/Ads/AdsterraBanner";
@@ -9,31 +9,49 @@ import { ADSTERRA_EXTRAS, ADSTERRA_PLACEMENT_MAP, isAdPlacementEnabled } from "@
 import { getAdSettings } from "@/lib/ad-settings-server";
 import {
   SITE_URL,
+  SITE_NAME,
   DEFAULT_TITLE,
   DEFAULT_DESCRIPTION,
   GOOGLE_SITE_VERIFICATION,
   GA_MEASUREMENT_ID,
+  X_HANDLE,
 } from "@/lib/config";
+import { getNewsFilter } from "@/lib/content-type";
+
+const fontBody = Source_Sans_3({
+  subsets: ["latin"],
+  variable: "--font-body",
+  display: "swap",
+});
+
+const fontDisplay = Lora({
+  subsets: ["latin"],
+  variable: "--font-display",
+  display: "swap",
+});
 
 export const metadata = {
   metadataBase: new URL(SITE_URL),
+  applicationName: SITE_NAME,
   title: {
     default: DEFAULT_TITLE,
-    template: "%s | Ezy News",
+    template: `%s | ${SITE_NAME}`,
   },
   description: DEFAULT_DESCRIPTION,
+  category: "Finance News",
+  classification: "Finance, Markets, Crypto, Business News",
   keywords: [
-    "breaking news",
-    "India news",
-    "world news",
-    "tech news",
+    "finance news",
+    "stock market news",
+    "ipo news",
+    "crypto news",
     "business news",
-    "sports news",
-    "latest headlines",
+    "banking news",
+    "market updates",
   ],
   authors: [{ name: "Milan Soni", url: SITE_URL }],
-  creator: "Ezy News",
-  publisher: "Ezy News",
+  creator: SITE_NAME,
+  publisher: SITE_NAME,
   icons: {
     icon: [
       { url: "/favicon.svg", type: "image/svg+xml" },
@@ -43,10 +61,10 @@ export const metadata = {
     apple: "/apple-touch-icon.png",
   },
   openGraph: {
-    title: "Ezy News",
+    title: SITE_NAME,
     description: DEFAULT_DESCRIPTION,
     url: SITE_URL,
-    siteName: "Ezy News",
+    siteName: SITE_NAME,
     images: [
       {
         url: "/thumbnail/template.png",
@@ -60,10 +78,10 @@ export const metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Ezy News",
+    title: SITE_NAME,
     description: DEFAULT_DESCRIPTION,
     images: ["/thumbnail/template.png"],
-    creator: "@ezydigital",
+    creator: X_HANDLE,
   },
   robots: {
     index: true,
@@ -78,11 +96,6 @@ export const metadata = {
   },
   alternates: {
     canonical: SITE_URL,
-    types: {
-      "application/rss+xml": [
-        { url: "/feed.xml", title: "RSS Feed" },
-      ],
-    },
   },
   verification: {
     google: GOOGLE_SITE_VERIFICATION || undefined,
@@ -98,7 +111,7 @@ async function getLatestHeadlines() {
 
     await connectDB();
 
-    const blogs = await Blog.find({})
+    const blogs = await Blog.find(getNewsFilter())
       .sort({ updatedAt: -1, publishedAt: -1, createdAt: -1 })
       .limit(3)
       .lean();
@@ -114,12 +127,53 @@ export default async function RootLayout({ children }) {
   const latestHeadlines = await getLatestHeadlines();
   const adSettings = await getAdSettings();
   const socialBarConfig = ADSTERRA_EXTRAS.find((item) => item.id === "socialBar");
+  const websiteJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    "@id": `${SITE_URL}#website`,
+    name: SITE_NAME,
+    url: SITE_URL,
+    description: DEFAULT_DESCRIPTION,
+    inLanguage: "en-IN",
+    publisher: {
+      "@type": "Organization",
+      name: SITE_NAME,
+      url: SITE_URL,
+      logo: {
+        "@type": "ImageObject",
+        url: `${SITE_URL}/thumbnail/template.png`,
+      },
+    },
+  };
+  const organizationJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "Organization",
+    "@id": `${SITE_URL}#organization`,
+    name: SITE_NAME,
+    url: SITE_URL,
+    logo: {
+      "@type": "ImageObject",
+      url: `${SITE_URL}/thumbnail/template.png`,
+    },
+    sameAs: [`https://x.com/${X_HANDLE.replace(/^@/, "")}`],
+  };
 
   return (
-    <html lang="en" data-scroll-behavior="smooth">
+    <html
+      lang="en-IN"
+      data-scroll-behavior="smooth"
+      className={`${fontBody.variable} ${fontDisplay.variable}`}
+    >
       <head>
-        <meta name="robots" content="index, follow" />
-        <meta name="robots" content="max-image-preview:large" />
+        <link rel="alternate" type="application/rss+xml" title={`${SITE_NAME} RSS Feed`} href={`${SITE_URL}/feed.xml`} />
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(websiteJsonLd) }}
+        />
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationJsonLd) }}
+        />
       </head>
       <body>
         {GA_MEASUREMENT_ID ? (

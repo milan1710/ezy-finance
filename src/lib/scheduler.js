@@ -1,6 +1,7 @@
 import cron from "node-cron";
 import { CRON_SCHEDULE } from "@/lib/config";
 import { runAutoPublishWithRetry } from "@/lib/auto-news-service";
+import { DEFAULT_AUTO_PUBLISH_SOURCE_KEY } from "@/lib/rss-sources";
 
 const SCHEDULER_FLAG = "__EZY_NEWS_SCHEDULER_STARTED__";
 function isServerProcess() {
@@ -11,8 +12,13 @@ async function executeScheduledJob() {
   const startedAt = new Date().toISOString();
 
   try {
-    console.log(`[AutoPublish] Cron started at ${startedAt}`);
-    const result = await runAutoPublishWithRetry({ retries: 3, debug: true, autoRotate: true });
+    console.log(`[AutoPublish] Cron started at ${startedAt} using source "${DEFAULT_AUTO_PUBLISH_SOURCE_KEY}"`);
+    const result = await runAutoPublishWithRetry({
+      retries: 3,
+      debug: true,
+      sourceKey: DEFAULT_AUTO_PUBLISH_SOURCE_KEY,
+      autoRotate: false,
+    });
     console.log("[AutoPublish] Cron completed:", result);
   } catch (error) {
     console.error("[AutoPublish] Cron failed:", error);

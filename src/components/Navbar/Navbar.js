@@ -3,17 +3,19 @@
 import { useState, useEffect } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { PRIMARY_FINANCE_CATEGORIES, SITE_NAME } from "@/lib/site";
 import { generateBlogUrlFromBlog } from "@/utils/slugify";
 import PushNotificationButton from "@/components/PushNotificationButton/PushNotificationButton";
 import "./navbar.css";
 
 const navLinks = [
   { href: "/", label: "Home" },
-  { href: "/category/india", label: "India" },
-  { href: "/category/world", label: "World" },
-  { href: "/category/tech", label: "Tech" },
-  { href: "/category/business", label: "Business" },
-  { href: "/category/sports", label: "Sports" },
+  { href: "/blog", label: "Blog" },
+  { href: "/category/stock-market", label: PRIMARY_FINANCE_CATEGORIES[0] },
+  { href: "/category/ipo", label: PRIMARY_FINANCE_CATEGORIES[1] },
+  { href: "/category/crypto", label: PRIMARY_FINANCE_CATEGORIES[2] },
+  { href: "/category/business", label: PRIMARY_FINANCE_CATEGORIES[3] },
+  { href: "/category/banking-finance", label: "Banking" },
 ];
 
 function writeGoogleTranslateCookie(value, maxAge = 31536000) {
@@ -154,7 +156,7 @@ export default function Navbar({ latestHeadlines = [] }) {
                     ))
                   : (
                     <span className="ticker-fallback">
-                      Breaking headlines, India updates, world coverage and market moves.
+                      Stock market, IPO, crypto, banking, and business headlines.
                     </span>
                   )}
               </div>
@@ -163,11 +165,11 @@ export default function Navbar({ latestHeadlines = [] }) {
         </div>
 
         <div className="navbar-container">
-          <Link href="/" className="navbar-logo" aria-label="Ezy News home">
+          <Link href="/" className="navbar-logo" aria-label={`${SITE_NAME} home`}>
             <span className="logo-mark">E</span>
             <div className="logo-copy">
-              <span className="logo-text">Ezy News</span>
-              <span className="logo-tag">Live headlines</span>
+              <span className="logo-text">{SITE_NAME}</span>
+              <span className="logo-tag">Finance headlines</span>
             </div>
           </Link>
 

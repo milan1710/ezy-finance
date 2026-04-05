@@ -3,20 +3,20 @@ import ContactForm from "./ContactForm";
 import "./contact.css";
 
 export const metadata = {
-  title: "Contact Ezy News - Newsroom & Support",
-  description: "Contact Ezy News for newsroom queries, corrections, story tips, partnerships, or support.",
-  keywords: "contact Ezy News, newsroom contact, media query, corrections desk, story tips",
+  title: "Contact Ezy Finance - Newsroom & Support",
+  description: "Contact Ezy Finance for newsroom queries, corrections, story tips, partnerships, or support.",
+  keywords: "contact Ezy Finance, newsroom contact, finance news contact, corrections desk, story tips",
   openGraph: {
-    title: "Contact Ezy News - Newsroom & Support",
-    description: "Contact Ezy News for media inquiries, corrections, collaborations, or support.",
-    url: "https://news.ezydigital.in/contact",
-    siteName: "Ezy News",
+    title: "Contact Ezy Finance - Newsroom & Support",
+    description: "Contact Ezy Finance for media inquiries, corrections, collaborations, or support.",
+    url: "https://ezyfinance.info/contact",
+    siteName: "Ezy Finance",
     images: [
       {
         url: "/thumbnail/template.png",
         width: 1200,
         height: 630,
-        alt: "Contact Ezy News"
+        alt: "Contact Ezy Finance"
       }
     ],
     locale: "en_IN",
@@ -24,13 +24,13 @@ export const metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Contact Ezy News - Newsroom & Support",
-    description: "Contact Ezy News for media inquiries, corrections, collaborations, or support.",
+    title: "Contact Ezy Finance - Newsroom & Support",
+    description: "Contact Ezy Finance for media inquiries, corrections, collaborations, or support.",
     images: ["/thumbnail/template.png"],
-    creator: "@ezydigital",
+    creator: "@ezyfinance",
   },
   alternates: {
-    canonical: "https://news.ezydigital.in/contact",
+    canonical: "https://ezyfinance.info/contact",
   },
 };
 
@@ -46,14 +46,14 @@ export default function ContactPage() {
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "ContactPage",
-    "name": "Contact Ezy News",
-    "description": "Get in touch with Ezy News for newsroom inquiries and support.",
-    "url": "https://news.ezydigital.in/contact",
+    "name": "Contact Ezy Finance",
+    "description": "Get in touch with Ezy Finance for newsroom inquiries and support.",
+    "url": "https://ezyfinance.info/contact",
     "mainEntity": {
       "@type": "Organization",
-      "name": "Ezy News",
-      "url": "https://news.ezydigital.in",
-      "logo": "https://news.ezydigital.in/thumbnail/template.png",
+      "name": "Ezy Finance",
+      "url": "https://ezyfinance.info",
+      "logo": "https://ezyfinance.info/thumbnail/template.png",
       "contactPoint": {
         "@type": "ContactPoint",
         "telephone": "+919512648085",
@@ -84,7 +84,7 @@ export default function ContactPage() {
         <section className="contact-hero">
           <div className="container">
             <div className="contact-hero-content">
-              <h1 className="contact-hero-title">Contact <span className="highlight">Ezy News</span></h1>
+              <h1 className="contact-hero-title">Contact <span className="highlight">Ezy Finance</span></h1>
               <p className="contact-hero-description">
                 For media inquiries, corrections, or collaborations, please use the details below or our contact form. Our team is committed to providing fast, accurate responses for all news-related requests.
               </p>
@@ -100,7 +100,7 @@ export default function ContactPage() {
               <div className="contact-info">
                 <h2 className="contact-info-title">Reach Our Newsroom</h2>
                 <p className="contact-info-description">
-                  Ezy News welcomes your feedback, story tips, and partnership opportunities. For media inquiries, corrections, or collaborations, please contact us using the information below. We value accuracy, transparency, and timely communication.
+                  Ezy Finance welcomes your feedback, story tips, and partnership opportunities. For media inquiries, corrections, or collaborations, please contact us using the information below. We value accuracy, transparency, and timely communication.
                 </p>
                 
                 <div className="info-items">
@@ -193,7 +193,7 @@ export default function ContactPage() {
                 allowFullScreen
                 loading="lazy"
                 referrerPolicy="no-referrer-when-downgrade"
-                title="Ezy Digital Office Location"
+                title="Ezy Finance Office Location"
               ></iframe>
             </div>
           </div>

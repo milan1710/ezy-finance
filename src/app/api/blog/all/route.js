@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import Blog from '@/models/Blog';
 import dbConnect from '@/lib/mongodb';
+import { getBlogFilter } from '@/lib/content-type';
 import { getCategoryName, getCategorySlug } from '@/utils/slugify';
 
 export async function GET() {
@@ -9,7 +10,7 @@ export async function GET() {
     await dbConnect();
 
     // Fetch all blog posts with the most recently updated item first
-    const blogs = await Blog.find({})
+    const blogs = await Blog.find(getBlogFilter())
       .sort({ updatedAt: -1, publishedAt: -1, createdAt: -1 })
       .select('title slug image category publishedAt updatedAt author createdAt');
 

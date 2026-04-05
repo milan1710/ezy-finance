@@ -1,7 +1,7 @@
 import webpush from "web-push";
 import connectDB from "@/lib/mongodb";
 import PushSubscription from "@/models/PushSubscription";
-import { SITE_URL, getVapidPrivateKey, getVapidPublicKey, getVapidSubject } from "@/lib/config";
+import { DEFAULT_TITLE, SITE_URL, getVapidPrivateKey, getVapidPublicKey, getVapidSubject } from "@/lib/config";
 import { generateBlogUrlFromBlog } from "@/utils/slugify";
 
 let vapidConfigured = false;
@@ -65,8 +65,8 @@ function buildNotificationPayload(blog, action = "published") {
   const actionLabel = action === "updated" ? "updated" : "published";
 
   return {
-    title: blog.title || "Ezy News",
-    body: `News article ${actionLabel}. Tap to read the latest update.`,
+    title: blog.title || DEFAULT_TITLE,
+    body: `Finance article ${actionLabel}. Tap to read the latest update.`,
     icon: "/favicon.svg",
     badge: "/favicon.svg",
     tag: `news-${blog._id || blog.slug || Date.now()}`,

@@ -2,20 +2,20 @@ import Link from "next/link";
 import "./about.css";
 
 export const metadata = {
-  title: "About Ezy News - Modern AI Assisted Newsroom",
-  description: "Learn about Ezy News, a modern newsroom focused on fast, readable coverage across India, world, technology, business, and sports.",
-  keywords: "Ezy News, about Ezy News, AI assisted newsroom, India news platform, modern news website",
+  title: "About Ezy Finance - Modern AI Assisted Finance Newsroom",
+  description: "Learn about Ezy Finance, a modern newsroom focused on fast, readable coverage across stock market, IPO, crypto, business, and banking.",
+  keywords: "Ezy Finance, about Ezy Finance, AI assisted newsroom, finance news platform, modern finance website",
   openGraph: {
-    title: "About Ezy News - Modern AI Assisted Newsroom",
-    description: "Learn about Ezy News and how our newsroom blends AI-assisted publishing with readable, high-speed reporting.",
-    url: "https://news.ezydigital.in/about",
-    siteName: "Ezy News",
+    title: "About Ezy Finance - Modern AI Assisted Finance Newsroom",
+    description: "Learn about Ezy Finance and how our newsroom blends AI-assisted publishing with readable, high-speed reporting.",
+    url: "https://ezyfinance.info/about",
+    siteName: "Ezy Finance",
     images: [
       {
         url: "/thumbnail/template.png",
         width: 1200,
         height: 630,
-        alt: "About Ezy News"
+        alt: "About Ezy Finance"
       }
     ],
     locale: "en_IN",
@@ -23,13 +23,13 @@ export const metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "About Ezy News - Modern AI Assisted Newsroom",
-    description: "Learn about Ezy News and how our newsroom publishes fast, readable coverage.",
+    title: "About Ezy Finance - Modern AI Assisted Finance Newsroom",
+    description: "Learn about Ezy Finance and how our newsroom publishes fast, readable finance coverage.",
     images: ["/thumbnail/template.png"],
-    creator: "@ezydigital",
+    creator: "@ezyfinance",
   },
   alternates: {
-    canonical: "https://news.ezydigital.in/about",
+    canonical: "https://ezyfinance.info/about",
   },
 };
 
@@ -46,14 +46,14 @@ export default function AboutPage() {
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "AboutPage",
-    "name": "About Ezy News",
-    "description": "Ezy News is a modern digital newsroom focused on timely, readable coverage.",
-    "url": "https://news.ezydigital.in/about",
+    "name": "About Ezy Finance",
+    "description": "Ezy Finance is a modern digital newsroom focused on timely, readable finance coverage.",
+    "url": "https://ezyfinance.info/about",
     "mainEntity": {
       "@type": "Organization",
-      "name": "Ezy News",
-      "url": "https://news.ezydigital.in",
-      "logo": "https://news.ezydigital.in/thumbnail/template.png",
+      "name": "Ezy Finance",
+      "url": "https://ezyfinance.info",
+      "logo": "https://ezyfinance.info/thumbnail/template.png",
       "founder": {
         "@type": "Person",
         "name": "Milan Kansara",
@@ -68,8 +68,8 @@ export default function AboutPage() {
         }
       },
       "sameAs": [
-        "https://twitter.com/ezydigital",
-        "https://www.linkedin.com/company/ezydigital"
+        "https://x.com/ezyfinance",
+        "https://www.linkedin.com/company/ezyfinance"
       ]
     }
   };
@@ -87,28 +87,28 @@ export default function AboutPage() {
         <section className="about-hero">
           <div className="container">
             <div className="about-hero-content">
-              <h1 className="about-hero-title">About <span className="highlight">Ezy News</span></h1>
+              <h1 className="about-hero-title">About <span className="highlight">Ezy Finance</span></h1>
               <p className="about-hero-description">
-                Ezy News is a modern, AI-powered news platform delivering the latest headlines from India, World, Tech, Business, and more—fast, accurate, and easy to read.
+                Ezy Finance is a modern, AI-powered finance platform delivering the latest headlines from stock market, IPO, crypto, business, and banking—fast, accurate, and easy to read.
               </p>
             </div>
           </div>
         </section>
 
-        {/* Ezy News Introduction Section */}
+        {/* Ezy Finance Introduction Section */}
         <section className="mission-section">
           <div className="container">
             <div className="mission-content">
               <div className="mission-text">
-                <h2 className="section-title">About Ezy News</h2>
+                <h2 className="section-title">About Ezy Finance</h2>
                 <p>
-                  Ezy News is your trusted source for the latest news across India, World, Technology, Business, and trending topics. Our platform leverages advanced AI-assisted content generation to deliver news articles that are not only fast and accurate, but also highly readable and engaging for every user.
+                  Ezy Finance is your trusted source for the latest stock market, IPO, crypto, business, and banking news. Our platform leverages advanced AI-assisted content generation to deliver finance articles that are not only fast and accurate, but also highly readable and engaging for every user.
                 </p>
                 <p>
                   We combine the power of artificial intelligence with editorial oversight to ensure every story is unique, SEO-optimized, and written in a human-like, conversational tone. Our commitment is to provide you with up-to-date information, insightful analysis, and a user-friendly reading experience—anytime, anywhere.
                 </p>
                 <p>
-                  At Ezy News, we value accuracy, speed, and trust. Our AI-driven approach allows us to cover breaking news and in-depth features with unmatched efficiency, while our team ensures every article meets the highest standards of journalistic integrity.
+                  At Ezy Finance, we value accuracy, speed, and trust. Our AI-driven approach allows us to cover market-moving updates and in-depth finance features with unmatched efficiency, while our team ensures every article meets the highest standards of editorial integrity.
                 </p>
               </div>
               <div className="mission-icon">
@@ -135,8 +135,8 @@ export default function AboutPage() {
                     <path d="M22 6L12 13L2 6" stroke="currentColor" strokeWidth="1.5"/>
                   </svg>
                 </div>
-                <h3>India & World News</h3>
-                <p>Breaking headlines and in-depth coverage of major events from India and around the globe.</p>
+                <h3>Stock Market & IPO</h3>
+                <p>Breaking market headlines, listing updates, and explainers on stocks, indices, and IPO activity.</p>
               </div>
               <div className="service-card">
                 <div className="service-icon">
@@ -144,8 +144,8 @@ export default function AboutPage() {
                     <path d="M21 16V20H3V16M16 8L12 4L8 8M12 4V16" stroke="currentColor" strokeWidth="1.5"/>
                   </svg>
                 </div>
-                <h3>Tech & Business</h3>
-                <p>Latest updates on technology, startups, business trends, and the economy.</p>
+                <h3>Crypto & Business</h3>
+                <p>Latest updates on crypto markets, startups, business trends, and the broader economy.</p>
               </div>
               <div className="service-card">
                 <div className="service-icon">
@@ -235,7 +235,7 @@ export default function AboutPage() {
                 <div className="quote-icon">"</div>
                 <p className="quote-text">
                   My vision is to make digital marketing accessible to everyone. 
-                  Through Ezy Digital, I want to empower beginners and professionals 
+                  Through Ezy Finance, I want to empower beginners and professionals 
                   alike with the knowledge and tools they need to succeed in the 
                   digital world.
                 </p>

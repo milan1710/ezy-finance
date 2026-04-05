@@ -28,7 +28,7 @@ async function connectDB() {
     if (!cached.promise) {
       cached.promise = mongoose
         .connect(mongoUri, {
-          dbName: "ezy_news",
+          dbName: "ezy_finance",
           serverSelectionTimeoutMS: 5000,
           socketTimeoutMS: 45000,
         })

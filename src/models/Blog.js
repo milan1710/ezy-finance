@@ -4,6 +4,12 @@ import { sendBlogNotification } from "@/lib/push-notifications";
 import { notifySearchEnginesOfUpdate } from "@/lib/search-indexing";
 
 const BlogSchema = new mongoose.Schema({
+  contentType: {
+    type: String,
+    enum: ["news", "blog"],
+    default: "news",
+    index: true,
+  },
   author: {
     type: String,
     default: "Milan Soni",

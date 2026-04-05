@@ -1,33 +1,21 @@
 export const RSS_SOURCE_DEFINITIONS = [
   {
-    key: "ndtv-top-stories",
-    label: "NDTV Top Stories",
-    url: "https://feeds.feedburner.com/ndtvnews-top-stories",
+    key: "finance-primary-feed",
+    label: process.env.RSS_FEED_LABEL || "Finance Primary RSS",
+    url: process.env.RSS_FEED_URL || "https://feeds.feedburner.com/ndtvprofit-latest",
     categoryMode: "auto",
     categoryName: null,
   },
   {
-    key: "ndtv-sports-cricket",
-    label: "NDTV Sports Cricket",
-    url: "https://feeds.feedburner.com/ndtvsports-cricket",
+    key: "cointelegraph-crypto-feed",
+    label: "Cointelegraph Crypto RSS",
+    url: process.env.COINTELEGRAPH_CRYPTO_RSS_URL || "https://cointelegraph.com/rss",
     categoryMode: "fixed",
-    categoryName: "Sports",
-  },
-  {
-    key: "ndtv-profit-latest",
-    label: "NDTV Profit Latest",
-    url: "https://feeds.feedburner.com/ndtvprofit-latest",
-    categoryMode: "fixed",
-    categoryName: "Business",
-  },
-  {
-    key: "ndtv-movies-latest",
-    label: "NDTV Movies Latest",
-    url: "https://feeds.feedburner.com/ndtvmovies-latest",
-    categoryMode: "fixed",
-    categoryName: "Entertainment",
+    categoryName: "Crypto",
   },
 ];
+
+export const DEFAULT_AUTO_PUBLISH_SOURCE_KEY = "finance-primary-feed";
 
 export function getAllRssSources() {
   return RSS_SOURCE_DEFINITIONS.map((source) => ({ ...source }));

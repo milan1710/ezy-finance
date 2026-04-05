@@ -2,15 +2,15 @@ import slugify from "slugify";
 import dbConnect from "@/lib/mongodb";
 import Blog from "@/models/Blog";
 import Category from "@/models/Category";
-import AutoNewsState from "@/models/AutoNewsState";
-import { fetchNdtvNews } from "@/lib/rss";
+import { fetchRssNews } from "@/lib/rss";
 import { generateHinglishArticle } from "@/lib/ai";
 import { detectCategory, sortNewsByPriority, scoreNewsPriority } from "@/lib/category";
+import { findOrCreateFixedCategory, normalizeCategoryName } from "@/lib/category-catalog";
 import { SITE_URL } from "@/lib/config";
-import { getAllRssSources, getRssSourceByKey } from "@/lib/rss-sources";
+import { NEWS_CONTENT_TYPE, getNewsFilter } from "@/lib/content-type";
+import { DEFAULT_AUTO_PUBLISH_SOURCE_KEY, getAllRssSources, getRssSourceByKey } from "@/lib/rss-sources";
 
 const JOB_LOCK_FLAG = "__EZY_NEWS_AUTO_PUBLISH_RUNNING__";
-const AUTO_NEWS_ROTATION_KEY = "rss-rotation";
 
 function hasPolicyViolation(text = "") {
   const blockedPatterns = [
@@ -41,32 +41,6 @@ function stripHtml(html = "") {
   return html.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
 }
 
-function isSportsHeadline(title = "", content = "") {
-  const text = `${title} ${content}`.toLowerCase();
-  const sportsKeywords = [
-    "ipl",
-    "cricket",
-    "bcci",
-    "t20",
-    "odi",
-    "test match",
-    "champions trophy",
-    "world cup",
-    "mumbai indians",
-    "royal challengers bengaluru",
-    "rajasthan royals",
-    "punjab kings",
-    "chennai super kings",
-    "kolkata knight riders",
-    "sunrisers hyderabad",
-    "lucknow super giants",
-    "gujarat titans",
-    "delhi capitals",
-  ];
-
-  return sportsKeywords.some((keyword) => text.includes(keyword));
-}
-
 function ensureEditorialLinks(content, categoryName) {
   const categorySlug = slugify(categoryName, {
     lower: true,
@@ -75,9 +49,9 @@ function ensureEditorialLinks(content, categoryName) {
   });
 
   const internalLinks = [
-    `<a href="${SITE_URL}/">latest breaking news</a>`,
+    `<a href="${SITE_URL}/">latest finance news</a>`,
     `<a href="${SITE_URL}/category/${categorySlug}">${categoryName} news section</a>`,
-    `<a href="${SITE_URL}/categories">all news categories</a>`,
+    `<a href="${SITE_URL}/categories">all finance categories</a>`,
   ];
 
   if ((content.match(new RegExp(SITE_URL.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "g")) || []).length >= 2) {
@@ -100,47 +74,15 @@ function isDuplicateSourceError(error) {
 }
 
 async function getOrCreateCategory(categoryName) {
-  let category = await Category.findOne({ name: categoryName });
-
-  if (!category) {
-    category = await Category.create({
-      name: categoryName,
-      slug: slugify(categoryName, {
-        lower: true,
-        strict: true,
-        replacement: "-",
-      }),
-    });
-  }
-
-  return category;
-}
-
-async function getNextAutoRssSource() {
-  const sources = getAllRssSources();
-  const rotationState = await AutoNewsState.findOne({ key: AUTO_NEWS_ROTATION_KEY }).lean();
-  const lastSourceIndex = sources.findIndex((source) => source.key === rotationState?.value);
-  const nextSource = sources[(lastSourceIndex + 1 + sources.length) % sources.length];
-
-  await AutoNewsState.findOneAndUpdate(
-    { key: AUTO_NEWS_ROTATION_KEY },
-    { value: nextSource.key },
-    { upsert: true, returnDocument: "after", setDefaultsOnInsert: true }
-  );
-
-  return nextSource;
+  return findOrCreateFixedCategory(categoryName);
 }
 
 function resolveCategoryName({ source, title, content }) {
-  if (source?.key === "ndtv-profit-latest" && isSportsHeadline(title, content)) {
-    return "Sports";
-  }
-
   if (source?.categoryMode === "fixed" && source.categoryName) {
     return source.categoryName;
   }
 
-  return detectCategory(title, content);
+  return normalizeCategoryName(detectCategory(title, content));
 }
 
 async function resolveRssSource({ sourceKey, autoRotate }) {
@@ -155,7 +97,13 @@ async function resolveRssSource({ sourceKey, autoRotate }) {
   }
 
   if (autoRotate) {
-    return getNextAutoRssSource();
+    const cronSource = getRssSourceByKey(DEFAULT_AUTO_PUBLISH_SOURCE_KEY);
+
+    if (!cronSource) {
+      throw new Error(`Default auto publish RSS source not configured: ${DEFAULT_AUTO_PUBLISH_SOURCE_KEY}`);
+    }
+
+    return cronSource;
   }
 
   const fallbackSource = getAllRssSources()[0];
@@ -196,7 +144,7 @@ export async function generateSingleNewsPost({ debug = true, sourceKey, autoRota
     console.log("[AutoPublish] Selected RSS source:", selectedSource);
   }
 
-  const newsItems = sortNewsByPriority(await fetchNdtvNews(selectedSource.key));
+  const newsItems = sortNewsByPriority(await fetchRssNews(selectedSource.key));
 
   if (!Array.isArray(newsItems) || newsItems.length === 0) {
     throw new Error(`No news found for source ${selectedSource.label}`);
@@ -219,7 +167,7 @@ export async function generateSingleNewsPost({ debug = true, sourceKey, autoRota
     }
 
     const existingBySource = item.link
-      ? await Blog.findOne({ source: item.link }).select("_id title slug").lean()
+      ? await Blog.findOne(getNewsFilter({ source: item.link })).select("_id title slug").lean()
       : null;
 
     if (existingBySource) {
@@ -294,6 +242,7 @@ export async function generateSingleNewsPost({ debug = true, sourceKey, autoRota
       thumbnail: image,
       image,
       source: item.link,
+      contentType: NEWS_CONTENT_TYPE,
       publishedAt,
       author: "Milan Soni",
     };

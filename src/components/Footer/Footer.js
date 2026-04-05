@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { PRIMARY_FINANCE_CATEGORIES, SITE_NAME } from "@/lib/config";
 import "./footer.css";
 
 export default function Footer() {
@@ -9,21 +10,21 @@ export default function Footer() {
       <div className="footer-container">
         <div className="footer-grid">
           <div className="footer-brand">
-            <span className="footer-logo">Ezy News</span>
+            <span className="footer-logo">{SITE_NAME}</span>
             <p>
-              Ezy News is a modern digital newsroom for breaking stories, India headlines,
-              world affairs, technology, business, and sports coverage in a clean, fast format.
+              {SITE_NAME} is a modern digital newsroom for stock market, IPO, crypto,
+              banking, and business coverage in a clean, fast format.
             </p>
           </div>
 
           <div className="footer-column">
             <h3>Sections</h3>
             <Link href="/">Home</Link>
-            <Link href="/category/india">India</Link>
-            <Link href="/category/world">World</Link>
-            <Link href="/category/tech">Tech</Link>
-            <Link href="/category/business">Business</Link>
-            <Link href="/category/sports">Sports</Link>
+            <Link href="/category/stock-market">{PRIMARY_FINANCE_CATEGORIES[0]}</Link>
+            <Link href="/category/ipo">{PRIMARY_FINANCE_CATEGORIES[1]}</Link>
+            <Link href="/category/crypto">{PRIMARY_FINANCE_CATEGORIES[2]}</Link>
+            <Link href="/category/business">{PRIMARY_FINANCE_CATEGORIES[3]}</Link>
+            <Link href="/category/banking-finance">{PRIMARY_FINANCE_CATEGORIES[4]}</Link>
           </div>
 
           <div className="footer-column">
@@ -37,10 +38,10 @@ export default function Footer() {
           <div className="footer-column">
             <h3>Follow</h3>
             <div className="footer-socials">
-              <a href="https://twitter.com/ezydigital" target="_blank" rel="noopener noreferrer">
+              <a href="https://x.com/ezyfinance" target="_blank" rel="noopener noreferrer">
                 X
               </a>
-              <a href="https://www.linkedin.com/company/ezydigital" target="_blank" rel="noopener noreferrer">
+              <a href="https://www.linkedin.com/company/ezyfinance" target="_blank" rel="noopener noreferrer">
                 LinkedIn
               </a>
               <a href="/feed.xml">RSS</a>
@@ -49,8 +50,8 @@ export default function Footer() {
         </div>
 
         <div className="footer-bottom">
-          <p>&copy; {currentYear} Ezy News. All rights reserved.</p>
-          <p>Built for fast, readable news.</p>
+          <p>&copy; {currentYear} {SITE_NAME}. All rights reserved.</p>
+          <p>Built for fast, readable finance news.</p>
         </div>
       </div>
     </footer>

@@ -1,23 +1,25 @@
 import connectDB from "@/lib/mongodb";
 import Blog from "@/models/Blog";
 import Category from "@/models/Category";
+import { SITE_URL } from "@/lib/config";
 import { generateBlogUrlFromBlog } from "@/utils/slugify";
 import { buildXmlCacheControl, escapeXml } from "@/lib/publishing";
 
 export const revalidate = 300;
 
 export async function GET() {
-  const baseUrl = "https://news.ezydigital.in";
+  const baseUrl = SITE_URL;
   const currentDate = new Date().toISOString();
 
   let blogUrls = "";
   let categoryUrls = "";
+  let blogCategoryUrls = "";
 
   try {
     await connectDB();
 
     const blogs = await Blog.find({})
-      .select("slug category updatedAt publishedAt createdAt")
+      .select("slug category updatedAt publishedAt createdAt contentType")
       .lean();
 
     blogUrls = blogs
@@ -57,6 +59,23 @@ export async function GET() {
   </url>`;
       })
       .join("");
+
+    blogCategoryUrls = categories
+      .filter((category) => category?.slug)
+      .map((category) => {
+        const lastmod = new Date(
+          category.updatedAt || category.createdAt || currentDate
+        ).toISOString();
+
+        return `
+  <url>
+    <loc>${escapeXml(`${baseUrl}/blog/${category.slug}`)}</loc>
+    <lastmod>${lastmod}</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>`;
+      })
+      .join("");
   } catch (error) {
     console.error("Page Sitemap Error:", error);
   }
@@ -79,6 +98,12 @@ export async function GET() {
     <lastmod>${currentDate}</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>${baseUrl}/author/milan-soni</loc>
+    <lastmod>${currentDate}</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.5</priority>
   </url>
   <url>
     <loc>${baseUrl}/about</loc>
@@ -109,6 +134,7 @@ export async function GET() {
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 ${staticUrls}
 ${categoryUrls}
+${blogCategoryUrls}
 ${blogUrls}
 </urlset>`;
 

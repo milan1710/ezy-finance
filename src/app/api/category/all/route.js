@@ -6,7 +6,9 @@ export async function GET() {
   try {
     await connectDB();
 
-    const categories = await Category.find().lean();
+    const categories = await Category.find()
+      .sort({ name: 1, createdAt: -1 })
+      .lean();
 
     return NextResponse.json({ success: true, categories }, { status: 200 });
   } catch (error) {

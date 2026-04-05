@@ -1,8 +1,8 @@
 module.exports = {
   apps: [
     {
-      name: "ezy-news",
-      cwd: "/var/www/news.ezydigital.in/ezy-news",
+      name: "ezy-finance",
+      cwd: "/var/www/ezyfinance.info/ezy-finance",
       script: "node",
       args: ".next/standalone/server.js",
       exec_mode: "fork",

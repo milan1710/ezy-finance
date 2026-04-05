@@ -1,192 +1,144 @@
+import { PRIMARY_FINANCE_CATEGORIES } from "@/lib/config";
+import { normalizeCategoryName } from "@/lib/category-catalog";
+
 const CATEGORY_RULES = [
   {
-    name: "Sports",
+    name: "Stock Market",
     strongKeywords: [
-      "ipl",
-      "cricket",
-      "bcci",
-      "t20",
-      "odi",
-      "test match",
-      "world cup",
-      "champions trophy",
-      "mumbai indians",
-      "royal challengers bengaluru",
-      "rajasthan royals",
-      "punjab kings",
-      "football",
-      "fifa",
-      "uefa",
-      "tennis",
-      "badminton",
-      "kabaddi",
-      "hockey",
-      "wrestling",
+      "stock market",
+      "share market",
+      "sensex",
+      "nifty",
+      "nifty 50",
+      "bse",
+      "nse",
+      "market cap",
+      "equity market",
+      "stocks to watch",
+      "shares surge",
+      "shares fall",
     ],
     keywords: [
-      "ranji",
-      "rcb",
-      "csk",
-      "kkr",
-      "srh",
-      "pbks",
-      "lsg",
-      "gt",
-      "athlete",
-      "match",
-      "tournament",
-      "league",
-      "goal",
-      "medal",
+      "stock",
+      "stocks",
+      "share",
+      "shares",
+      "benchmark indices",
+      "bullish",
+      "bearish",
+      "midcap",
+      "smallcap",
+      "trading",
+      "market",
+      "equity",
     ],
   },
   {
-    name: "Politics",
+    name: "IPO",
     strongKeywords: [
-      "election",
-      "assembly polls",
-      "lok sabha",
-      "rajya sabha",
-      "prime minister",
-      "parliament",
-      "cabinet",
-      "manifesto",
-      "governor",
-      "chief minister",
+      "ipo",
+      "initial public offering",
+      "mainboard ipo",
+      "sme ipo",
+      "listing day",
+      "issue price",
+      "price band",
+      "grey market premium",
+      "gmp",
+      "share allotment",
     ],
     keywords: [
-      "bjp",
-      "congress",
-      "aap",
-      "tmc",
-      "modi",
-      "amit shah",
-      "rahul gandhi",
-      "stalin",
-      "vijay",
-      "tvk",
-      "government",
-      "minister",
-      "policy",
-      "vote",
-      "poll",
-      "political",
+      "subscription",
+      "listing gains",
+      "anchor investors",
+      "allotment",
+      "drhp",
+      "rhp",
+      "public issue",
+      "lot size",
+      "offer for sale",
+      "fresh issue",
+    ],
+  },
+  {
+    name: "Crypto",
+    strongKeywords: [
+      "crypto",
+      "cryptocurrency",
+      "bitcoin",
+      "ethereum",
+      "blockchain",
+      "token",
+      "web3",
+      "altcoin",
+      "stablecoin",
+      "defi",
+    ],
+    keywords: [
+      "btc",
+      "eth",
+      "solana",
+      "dogecoin",
+      "ripple",
+      "wallet",
+      "exchange",
+      "coin",
+      "digital asset",
+      "crypto market",
     ],
   },
   {
     name: "Business",
     strongKeywords: [
-      "stock market",
-      "sensex",
-      "nifty",
-      "economy",
-      "gdp",
-      "inflation",
+      "business",
       "startup",
-      "investment",
       "funding",
       "earnings",
       "profit",
       "loss",
+      "merger",
+      "acquisition",
+      "ceo",
+      "company results",
     ],
     keywords: [
-      "rupee",
       "industry",
       "manufacturing",
-      "gst",
-      "real estate",
-      "property",
-      "oil prices",
-      "ceo",
-      "company",
-      "business",
-      "market",
-      "shares",
-      "tariff",
+      "retail",
+      "exports",
       "trade",
+      "deal",
+      "expansion",
+      "revenue",
+      "quarterly results",
+      "corporate",
     ],
   },
   {
-    name: "Tech",
+    name: "Banking & Finance",
     strongKeywords: [
-      "artificial intelligence",
-      "openai",
-      "chatgpt",
-      "google",
-      "microsoft",
-      "android",
-      "iphone",
-      "smartphone",
-      "cyber attack",
-      "data breach",
+      "banking",
+      "bank",
+      "rbi",
+      "repo rate",
+      "loan",
+      "credit card",
+      "mutual fund",
+      "insurance",
+      "financial services",
+      "nbfc",
     ],
     keywords: [
-      "ai",
-      "robot",
-      "app",
-      "cyber",
-      "tech",
-      "software",
-      "startup tech",
-      "gemini",
-      "chip",
-      "semiconductor",
-    ],
-  },
-  {
-    name: "World",
-    strongKeywords: [
-      "iran",
-      "israel",
-      "pakistan",
-      "china",
-      "middle east",
-      "united states",
-      "russia",
-      "ukraine",
-      "tehran",
-      "washington",
-      "foreign ministry",
-    ],
-    keywords: [
-      "trump",
-      "war",
-      "missile",
-      "global",
-      "foreign",
-      "international",
-      "world",
-      "border",
-      "ceasefire",
-      "tariff",
-    ],
-  },
-  {
-    name: "India",
-    strongKeywords: [
-      "supreme court",
-      "high court",
-      "indian army",
-      "railway",
-      "police",
-      "crime branch",
-    ],
-    keywords: [
-      "india",
-      "hyderabad",
-      "bengaluru",
-      "dehradun",
-      "assam",
-      "karnataka",
-      "delhi",
-      "mumbai",
-      "census",
-      "bribe",
-      "raid",
-      "court",
-      "army",
-      "crime",
-      "state",
+      "finance",
+      "financial",
+      "emi",
+      "deposit",
+      "fd rates",
+      "savings account",
+      "lender",
+      "borrower",
+      "bank",
+      "money",
     ],
   },
 ];
@@ -249,35 +201,26 @@ export function detectCategory(title = "", content = "") {
     ...getRuleBreakdown(titleText, contentText, rule),
   }));
 
-  let bestCategory = "General";
+  let bestCategory = "Business";
   let bestScore = 0;
 
   for (const rule of scoredRules) {
-    const { score } = rule;
+    const { score, name } = rule;
+    const currentPriority = PRIMARY_FINANCE_CATEGORIES.indexOf(name);
+    const bestPriority = PRIMARY_FINANCE_CATEGORIES.indexOf(bestCategory);
 
-    if (score > bestScore) {
+    if (
+      score > bestScore ||
+      (score === bestScore &&
+        currentPriority !== -1 &&
+        (bestPriority === -1 || currentPriority < bestPriority))
+    ) {
       bestScore = score;
-      bestCategory = rule.name;
+      bestCategory = name;
     }
   }
 
-  if (bestCategory === "India") {
-    const indiaRule = scoredRules.find((rule) => rule.name === "India");
-    const specificRule = scoredRules.find((rule) => {
-      return (
-        rule.name !== "India" &&
-        rule.titleStrongMatches > 0 &&
-        indiaRule &&
-        rule.score >= indiaRule.score - 60
-      );
-    });
-
-    if (specificRule) {
-      return specificRule.name;
-    }
-  }
-
-  return bestScore > 0 ? bestCategory : "General";
+  return normalizeCategoryName(bestScore > 0 ? bestCategory : "Business");
 }
 
 export function scoreNewsPriority(item = {}) {
@@ -290,15 +233,16 @@ export function scoreNewsPriority(item = {}) {
     score += getRuleBreakdown(titleText, contentText, rule).score;
   }
 
-  if (hasKeyword(combinedText, "ipl")) score += 220;
-  if (hasKeyword(combinedText, "cricket")) score += 160;
-  if (hasKeyword(combinedText, "breaking")) score += 80;
-  if (hasKeyword(combinedText, "live")) score += 55;
-  if (hasKeyword(combinedText, "stock market")) score += 60;
-  if (hasKeyword(combinedText, "war")) score += 50;
-  if (hasKeyword(combinedText, "election")) score += 45;
-  if (hasKeyword(combinedText, "trump")) score += 35;
-  if (hasKeyword(combinedText, "india")) score += 20;
+  if (hasKeyword(combinedText, "stock market")) score += 320;
+  if (hasKeyword(combinedText, "sensex")) score += 240;
+  if (hasKeyword(combinedText, "nifty")) score += 240;
+  if (hasKeyword(combinedText, "ipo")) score += 220;
+  if (hasKeyword(combinedText, "grey market premium")) score += 180;
+  if (hasKeyword(combinedText, "crypto")) score += 160;
+  if (hasKeyword(combinedText, "bitcoin")) score += 150;
+  if (hasKeyword(combinedText, "bank")) score += 100;
+  if (hasKeyword(combinedText, "rbi")) score += 100;
+  if (hasKeyword(combinedText, "earnings")) score += 90;
 
   return score;
 }

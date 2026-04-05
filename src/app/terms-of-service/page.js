@@ -2,20 +2,20 @@ import Link from "next/link";
 import "./terms-of-service.css";
 
 export const metadata = {
-  title: "Terms of Service - Ezy News",
-  description: "Read our Terms of Service to understand the rules and guidelines for using Ezy News. Learn about user responsibilities, content usage, and legal policies.",
+  title: "Terms of Service - Ezy Finance",
+  description: "Read our Terms of Service to understand the rules and guidelines for using Ezy Finance. Learn about user responsibilities, content usage, and legal policies.",
   keywords: "terms of service, terms and conditions, user agreement, website terms, legal policy",
   openGraph: {
-    title: "Terms of Service - Ezy News",
-    description: "Read our Terms of Service to understand the rules and guidelines for using Ezy News.",
-    url: "https://news.ezydigital.in/terms-of-service",
-    siteName: "Ezy News",
+    title: "Terms of Service - Ezy Finance",
+    description: "Read our Terms of Service to understand the rules and guidelines for using Ezy Finance.",
+    url: "https://ezyfinance.info/terms-of-service",
+    siteName: "Ezy Finance",
     images: [
       {
         url: "/thumbnail/template.png",
         width: 1200,
         height: 630,
-        alt: "Terms of Service - Ezy News"
+        alt: "Terms of Service - Ezy Finance"
       }
     ],
     locale: "en_IN",
@@ -23,13 +23,13 @@ export const metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Terms of Service - Ezy News",
-    description: "Read our Terms of Service to understand the rules and guidelines for using Ezy News.",
+    title: "Terms of Service - Ezy Finance",
+    description: "Read our Terms of Service to understand the rules and guidelines for using Ezy Finance.",
     images: ["/thumbnail/template.png"],
-    creator: "@ezydigital",
+    creator: "@ezyfinance",
   },
   alternates: {
-    canonical: "https://news.ezydigital.in/terms-of-service",
+    canonical: "https://ezyfinance.info/terms-of-service",
   },
   robots: {
     index: true,
@@ -44,12 +44,12 @@ export default function TermsOfServicePage() {
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "WebPage",
-    "name": "Terms of Service - Ezy News",
-    "description": "Terms of Service for Ezy News outlining user responsibilities and website policies.",
-    "url": "https://news.ezydigital.in/terms-of-service",
+    "name": "Terms of Service - Ezy Finance",
+    "description": "Terms of Service for Ezy Finance outlining user responsibilities and website policies.",
+    "url": "https://ezyfinance.info/terms-of-service",
     "mainEntity": {
       "@type": "TermsOfService",
-      "name": "Ezy News Terms of Service",
+      "name": "Ezy Finance Terms of Service",
       "datePublished": "2026-03-27",
       "dateModified": "2026-03-27"
     }
@@ -88,12 +88,12 @@ export default function TermsOfServicePage() {
               <div className="policy-section">
                 <h2 className="section-title">1. Agreement to Terms</h2>
                 <p>
-                  By accessing or using the Ezy News website ("Website"), you agree to be bound by these Terms of Service 
+                  By accessing or using the Ezy Finance website ("Website"), you agree to be bound by these Terms of Service 
                   ("Terms"). If you do not agree to these Terms, please do not use our Website. These Terms apply to all visitors, 
                   users, and others who access or use the Website.
                 </p>
                 <p>
-                  Ezy News reserves the right to update, change, or replace any part of these Terms at any time. It is your 
+                  Ezy Finance reserves the right to update, change, or replace any part of these Terms at any time. It is your 
                   responsibility to check this page periodically for changes. Your continued use of the Website following the posting 
                   of any changes constitutes acceptance of those changes.
                 </p>
@@ -124,14 +124,14 @@ export default function TermsOfServicePage() {
               <div className="policy-section">
                 <h2 className="section-title">Content Usage Policy</h2>
                 <p>
-                  All news articles, blog posts, and other content published on Ezy News are for personal, non-commercial use only. You may share our content on social media or link to our articles, provided you do not alter the content and always credit Ezy News as the source. Any commercial use, reproduction, or redistribution of our content without prior written permission is strictly prohibited.
+                  All news articles, blog posts, and other content published on Ezy Finance are for personal, non-commercial use only. You may share our content on social media or link to our articles, provided you do not alter the content and always credit Ezy Finance as the source. Any commercial use, reproduction, or redistribution of our content without prior written permission is strictly prohibited.
                 </p>
               </div>
               <div className="policy-section">
                 <h2 className="section-title">3. Intellectual Property</h2>
                 <p>
                   The content on this Website, including but not limited to text, graphics, images, logos, videos, and software, 
-                  is the property of Ezy News or its content suppliers and is protected by Indian and international 
+                  is the property of Ezy Finance or its content suppliers and is protected by Indian and international 
                   copyright laws.
                 </p>
                 <p>You may not:</p>
@@ -173,7 +173,7 @@ export default function TermsOfServicePage() {
               <div className="policy-section">
                 <h2 className="section-title">No Liability for News Accuracy or Delays</h2>
                 <p>
-                  While we strive to provide timely and accurate news, Ezy News does not guarantee the accuracy, completeness, or timeliness of any information on the Website. News may be delayed, incomplete, or subject to change without notice. We are not liable for any losses or damages resulting from reliance on information published on Ezy News.
+                  While we strive to provide timely and accurate news, Ezy Finance does not guarantee the accuracy, completeness, or timeliness of any information on the Website. News may be delayed, incomplete, or subject to change without notice. We are not liable for any losses or damages resulting from reliance on information published on Ezy Finance.
                 </p>
               </div>
               <div className="policy-section">
@@ -198,7 +198,7 @@ export default function TermsOfServicePage() {
               <div className="policy-section">
                 <h2 className="section-title">6. Limitation of Liability</h2>
                 <p>
-                  To the fullest extent permitted by law, Ezy News and its affiliates, officers, employees, agents, 
+                  To the fullest extent permitted by law, Ezy Finance and its affiliates, officers, employees, agents, 
                   and licensors shall not be liable for any direct, indirect, incidental, special, consequential, or punitive 
                   damages arising out of or relating to:
                 </p>
@@ -219,7 +219,7 @@ export default function TermsOfServicePage() {
               <div className="policy-section">
                 <h2 className="section-title">External Links Disclaimer</h2>
                 <p>
-                  Ezy News may contain links to external websites or resources. We do not endorse, control, or take responsibility for the content, privacy practices, or accuracy of information on any third-party sites. Visiting external links from our Website is at your own risk.
+                  Ezy Finance may contain links to external websites or resources. We do not endorse, control, or take responsibility for the content, privacy practices, or accuracy of information on any third-party sites. Visiting external links from our Website is at your own risk.
                 </p>
               </div>
               <div className="policy-section">
@@ -241,13 +241,13 @@ export default function TermsOfServicePage() {
               <div className="policy-section">
                 <h2 className="section-title">AI-Generated Content Disclaimer</h2>
                 <p>
-                  Some articles and news items on Ezy News may be generated or assisted by artificial intelligence (AI) technologies. While we review AI-generated content for quality and accuracy, such content may occasionally contain errors or omissions. Ezy News is not responsible for any consequences arising from the use of AI-generated content. Readers are encouraged to verify information independently when making decisions based on our news.
+                  Some articles and news items on Ezy Finance may be generated or assisted by artificial intelligence (AI) technologies. While we review AI-generated content for quality and accuracy, such content may occasionally contain errors or omissions. Ezy Finance is not responsible for any consequences arising from the use of AI-generated content. Readers are encouraged to verify information independently when making decisions based on our news.
                 </p>
               </div>
               <div className="policy-section">
                 <h2 className="section-title">8. Indemnification</h2>
                 <p>
-                  You agree to indemnify, defend, and hold harmless Ezy News and its officers, directors, employees, 
+                  You agree to indemnify, defend, and hold harmless Ezy Finance and its officers, directors, employees, 
                   agents, and affiliates from and against any and all claims, damages, losses, liabilities, costs, and expenses 
                   (including reasonable attorneys' fees) arising out of or relating to:
                 </p>
@@ -307,7 +307,7 @@ export default function TermsOfServicePage() {
                 <h2 className="section-title">12. Contact Us</h2>
                 <p>If you have any questions about these Terms of Service, please contact us:</p>
                 <div className="contact-details">
-                  <p><strong>Ezy News</strong></p>
+                  <p><strong>Ezy Finance</strong></p>
                   <p>📍 Address: 212, 3rd Floor, Nilkamal Complex, Adarsh Street, Upleta - 360490</p>
                   <p>📞 Phone: <a href="tel:+919512648085">+91 9512648085</a></p>
                   <p>📧 Email: <a href="mailto:kansaramilan1710@gmail.com">kansaramilan1710@gmail.com</a></p>

@@ -1,10 +1,10 @@
-import { SITE_URL } from "@/lib/config";
+import { DEFAULT_DESCRIPTION, GOOGLE_NEWS_LANGUAGE, RSS_FEED_LANGUAGE, SITE_NAME, SITE_URL } from "@/lib/config";
 import { generateBlogUrlFromBlog, getCategoryName } from "@/utils/slugify";
 
-export const SITE_ORIGIN = (SITE_URL || "https://news.ezydigital.in").replace(/\/+$/, "");
-export const PUBLICATION_NAME = "Ezy News";
-export const GOOGLE_NEWS_LANGUAGE = "hi";
-export const FEED_LANGUAGE = "hi";
+export const SITE_ORIGIN = (SITE_URL || "https://ezyfinance.info").replace(/\/+$/, "");
+export const PUBLICATION_NAME = SITE_NAME;
+export { GOOGLE_NEWS_LANGUAGE };
+export const FEED_LANGUAGE = RSS_FEED_LANGUAGE;
 export const DEFAULT_AUTHOR = PUBLICATION_NAME;
 export const DEFAULT_IMAGE_PATH = "/thumbnail/template.png";
 export const DEFAULT_IMAGE_WIDTH = 1200;
@@ -67,7 +67,7 @@ export function formatDateToISTISO(value) {
 }
 
 export function getFeedDescription(blog) {
-  const fallback = "Latest updates from Ezy News.";
+  const fallback = DEFAULT_DESCRIPTION;
   return blog?.excerpt || stripHtml(blog?.content || fallback).slice(0, 320) || fallback;
 }
 

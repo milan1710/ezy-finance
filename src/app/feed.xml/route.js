@@ -1,8 +1,8 @@
 import connectDB from "@/lib/mongodb";
 import Blog from "@/models/Blog";
+import { SITE_URL, DEFAULT_DESCRIPTION } from "@/lib/config";
 import {
   FEED_LANGUAGE,
-  NEWS_WINDOW_MS,
   PUBLICATION_NAME,
   buildXmlCacheControl,
   escapeXml,
@@ -17,26 +17,25 @@ import {
 export const revalidate = 300;
 
 export async function GET() {
-  const baseUrl = "https://news.ezydigital.in";
-  const cutoff = new Date(Date.now() - NEWS_WINDOW_MS);
+  const baseUrl = SITE_URL;
 
   let items = "";
+  let lastBuildDate = new Date().toUTCString();
 
   try {
     await connectDB();
 
-    const blogs = await Blog.find({
-      $or: [
-        { publishedAt: { $gte: cutoff } },
-        { createdAt: { $gte: cutoff } },
-      ],
-    })
-      .sort({ publishedAt: -1, createdAt: -1 })
-      .limit(50)
-      .select("title slug category content excerpt image thumbnail author publishedAt createdAt updatedAt")
+    const blogs = await Blog.find({})
+      .sort({ updatedAt: -1, publishedAt: -1, createdAt: -1 })
+      .limit(100)
+      .select("title slug category content excerpt image thumbnail author publishedAt createdAt updatedAt contentType")
       .lean();
 
     const uniqueUrls = new Set();
+    const latestDate = blogs[0]?.updatedAt || blogs[0]?.publishedAt || blogs[0]?.createdAt;
+    if (latestDate) {
+      lastBuildDate = new Date(latestDate).toUTCString();
+    }
 
     items = blogs
       .filter((blog) => blog?.slug)
@@ -58,6 +57,8 @@ export async function GET() {
         const pubDate = new Date(getPrimaryDate(blog)).toUTCString();
         const description = getFeedDescription(blog);
         const imageUrl = getCanonicalImageUrl(blog);
+        const contentType = blog.contentType === "blog" ? "Blog" : "News";
+        const encodedContent = blog?.content || "";
 
         return `<item>
     <title>${title}</title>
@@ -66,7 +67,9 @@ export async function GET() {
     <pubDate>${pubDate}</pubDate>
     <author>${author}</author>
     <category>${category}</category>
+    <category>${contentType}</category>
     <description><![CDATA[${description}]]></description>
+    <content:encoded><![CDATA[${encodedContent}]]></content:encoded>
     <media:content url="${escapeXml(imageUrl)}" medium="image" />
     <media:thumbnail url="${escapeXml(imageUrl)}" />
   </item>`;
@@ -77,15 +80,15 @@ export async function GET() {
   }
 
   const rss = `<?xml version="1.0" encoding="UTF-8"?>
-<rss version="2.0" xmlns:media="http://search.yahoo.com/mrss/">
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:media="http://search.yahoo.com/mrss/" xmlns:content="http://purl.org/rss/1.0/modules/content/">
   <channel>
     <title>${PUBLICATION_NAME}</title>
     <link>${baseUrl}</link>
-    <description>Latest breaking news in Hinglish from Ezy News covering India, world, tech, business, and sports.</description>
+    <description>${escapeXml(DEFAULT_DESCRIPTION)}</description>
     <language>${FEED_LANGUAGE}</language>
-    <lastBuildDate>${new Date().toUTCString()}</lastBuildDate>
+    <lastBuildDate>${lastBuildDate}</lastBuildDate>
     <ttl>5</ttl>
-    <atom:link href="${baseUrl}/feed.xml" rel="self" type="application/rss+xml" xmlns:atom="http://www.w3.org/2005/Atom" />
+    <atom:link href="${baseUrl}/feed.xml" rel="self" type="application/rss+xml" />
     ${items}
   </channel>
 </rss>`;

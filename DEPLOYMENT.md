@@ -1,17 +1,17 @@
-# Ezy News Production Deployment
+# Ezy Finance Production Deployment
 
 ## App runtime
 
 - Framework: Next.js 16 self-hosted Node server
 - Process manager: PM2
 - Reverse proxy: Nginx
-- Domain: `news.ezydigital.in`
+- Domain: `ezyfinance.info`
 - Internal app port: `3200`
 
 ## One-time server setup
 
 ```bash
-cd /var/www/news.ezydigital.in/ezy-news
+cd /var/www/ezyfinance.info/ezy-finance
 npm install
 cp .env.production.example .env.production
 ```
@@ -21,7 +21,7 @@ Update `.env.production` as needed. The provided MongoDB URI targets the local M
 ## Build and start
 
 ```bash
-cd /var/www/news.ezydigital.in/ezy-news
+cd /var/www/ezyfinance.info/ezy-finance
 npm run build
 pm2 start ecosystem.config.js
 pm2 save
@@ -33,8 +33,8 @@ pm2 startup systemd -u root --hp /root
 ## Nginx
 
 ```bash
-cp /var/www/news.ezydigital.in/ezy-news/deploy/nginx/news.ezydigital.in.conf /etc/nginx/sites-available/news.ezydigital.in
-ln -s /etc/nginx/sites-available/news.ezydigital.in /etc/nginx/sites-enabled/news.ezydigital.in
+cp /var/www/ezyfinance.info/ezy-finance/deploy/nginx/ezyfinance.info.conf /etc/nginx/sites-available/ezyfinance.info
+ln -s /etc/nginx/sites-available/ezyfinance.info /etc/nginx/sites-enabled/ezyfinance.info
 nginx -t
 systemctl reload nginx
 ```
@@ -42,23 +42,23 @@ systemctl reload nginx
 ## SSL with Certbot
 
 ```bash
-certbot --nginx -d news.ezydigital.in
+certbot --nginx -d ezyfinance.info
 systemctl reload nginx
 ```
 
 ## Updates
 
 ```bash
-cd /var/www/news.ezydigital.in/ezy-news
+cd /var/www/ezyfinance.info/ezy-finance
 git pull
 npm install
 npm run build
-pm2 restart ezy-news --update-env
+pm2 restart ezy-finance --update-env
 ```
 
 ## Logs
 
 ```bash
-pm2 logs ezy-news
-pm2 status ezy-news
+pm2 logs ezy-finance
+pm2 status ezy-finance
 ```

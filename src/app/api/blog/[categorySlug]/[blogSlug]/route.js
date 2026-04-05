@@ -3,6 +3,7 @@ import Blog from "@/models/Blog";
 import Category from "@/models/Category";
 import { refreshIndexingSurfaces } from "@/lib/indexing-routes";
 import { notifySearchEnginesOfDelete } from "@/lib/search-indexing";
+import { BLOG_CONTENT_TYPE } from "@/lib/content-type";
 import { NextResponse } from "next/server";
 
 // ✅ GET BLOG
@@ -23,6 +24,7 @@ export async function GET(request, { params }) {
     const blog = await Blog.findOne({
       slug: blogSlug,
       category: category.name,
+      contentType: BLOG_CONTENT_TYPE,
     });
 
     if (!blog) {
@@ -84,6 +86,7 @@ export async function DELETE(request, context) {
     const blog = await Blog.findOneAndDelete({
       slug: blogSlug,
       category: category.name,
+      contentType: BLOG_CONTENT_TYPE,
     });
 
     if (!blog) {

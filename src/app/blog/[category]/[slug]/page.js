@@ -13,6 +13,7 @@ import { AUTHOR_NAME, AUTHOR_EMAIL } from "@/lib/config";
 import { ADSTERRA_EXTRAS, ADSTERRA_PLACEMENT_MAP, isAdPlacementEnabled } from "@/lib/ad-settings";
 import { getAdSettings } from "@/lib/ad-settings-server";
 import { getArticleBlocks } from "@/lib/article-content";
+import { BLOG_CONTENT_TYPE } from "@/lib/content-type";
 import {
   DEFAULT_IMAGE_HEIGHT,
   DEFAULT_IMAGE_WIDTH,
@@ -36,7 +37,7 @@ function LoadingSkeleton() {
 
 async function getBlog(category, slug) {
   await connectDB();
-  const blog = await Blog.findOne({ slug }).lean();
+  const blog = await Blog.findOne({ slug, contentType: BLOG_CONTENT_TYPE }).lean();
 
   return blog ? JSON.parse(JSON.stringify(blog)) : null;
 }
@@ -48,6 +49,7 @@ async function getRelatedBlogs(currentBlogId, categoryName) {
   const related = await Blog.find({
     _id: { $ne: currentBlogId },
     category: categoryName,
+    contentType: BLOG_CONTENT_TYPE,
   })
     .sort({ publishedAt: -1, createdAt: -1 })
     .limit(3)
@@ -67,20 +69,20 @@ function extractText(html, maxLength = 160) {
 
 function injectInternalLinks(content, blog, relatedBlogs = []) {
   const links = [
-    `<a href="https://news.ezydigital.in/">latest breaking news</a>`,
-    `<a href="https://news.ezydigital.in/category/${getCategorySlug(blog.category)}">${getCategoryName(blog.category)} news section</a>`,
+    `<a href="https://ezyfinance.info/blog">latest finance blogs</a>`,
+    `<a href="https://ezyfinance.info/blog/${getCategorySlug(blog.category)}">${getCategoryName(blog.category)} blog section</a>`,
     ...relatedBlogs.slice(0, 2).map((relatedBlog) => {
-      return `<a href="https://news.ezydigital.in${generateBlogUrlFromBlog(relatedBlog)}">${relatedBlog.title}</a>`;
+      return `<a href="https://ezyfinance.info${generateBlogUrlFromBlog(relatedBlog)}">${relatedBlog.title}</a>`;
     }),
   ];
 
-  if ((content.match(/https:\/\/news\.ezydigital\.in\//g) || []).length >= 2) {
+  if ((content.match(/https:\/\/ezyfinance\.info\//g) || []).length >= 2) {
     return content;
   }
 
   return content.replace(
     /<\/article>\s*$/i,
-    `<section><h2>Related News Links</h2><p>Aap aur context ke liye ${links.slice(0, 3).join(", ")} bhi padh sakte hain.</p></section></article>`
+    `<section><h2>Related Blog Links</h2><p>Aap aur context ke liye ${links.slice(0, 3).join(", ")} bhi padh sakte hain.</p></section></article>`
   );
 }
 
@@ -109,7 +111,7 @@ function generateArticleSchema(blog, baseUrl) {
   const imageUrl = getCanonicalImageUrl(blog);
   return {
     "@context": "https://schema.org",
-    "@type": "NewsArticle",
+    "@type": "BlogPosting",
     headline: blog.title,
     description: extractText(blog.content, 200),
     image: [
@@ -170,7 +172,7 @@ function generateBreadcrumbSchema(blog, baseUrl) {
         "@type": "ListItem",
         "position": 3,
         "name": getCategoryName(blog.category) || "Category",
-        "item": `${baseUrl}/category/${getCategorySlug(blog.category)}`
+        "item": `${baseUrl}/blog/${getCategorySlug(blog.category)}`
       },
       {
         "@type": "ListItem",
@@ -198,10 +200,10 @@ function generateFAQSchema(blog) {
       },
       {
         "@type": "Question",
-        "name": `Where can I read more ${getCategoryName(blog.category) || "news"} coverage?`,
+        "name": `Where can I read more ${getCategoryName(blog.category) || "blog"} coverage?`,
         "acceptedAnswer": {
           "@type": "Answer",
-          "text": `You can explore more stories in our ${getCategoryName(blog.category) || "news"} section for related updates and explainers.`
+          "text": `You can explore more stories in our ${getCategoryName(blog.category) || "blog"} section for related updates and explainers.`
         }
       },
       {
@@ -220,7 +222,7 @@ function generateFAQSchema(blog) {
 export async function generateMetadata({ params }) {
   const { category, slug } = await params;
   const blog = await getBlog(category, slug);
-  const baseUrl = process.env.BASE_URL || "https://news.ezydigital.in";
+  const baseUrl = process.env.BASE_URL || "https://ezyfinance.info";
 
   if (!blog || getCategorySlug(blog.category) !== category) {
     return {
@@ -235,14 +237,14 @@ export async function generateMetadata({ params }) {
   return {
     title: blog.title,
     description: description,
-    keywords: `${getCategoryName(blog.category)}, breaking news, latest updates, ${blog.title}`,
-    authors: [{ name: "Ezy News" }],
+    keywords: `${getCategoryName(blog.category)}, finance blog, latest market insights, ${blog.title}`,
+    authors: [{ name: "Ezy Finance" }],
     metadataBase: new URL(baseUrl),
     openGraph: {
       title: blog.title,
       description: description,
       url: `${baseUrl}${generateBlogUrlFromBlog(blog)}`,
-      siteName: "Ezy News",
+      siteName: "Ezy Finance",
       images: [
         {
           url: imageUrl,
@@ -255,16 +257,16 @@ export async function generateMetadata({ params }) {
       type: "article",
       publishedTime: blog.publishedAt || blog.createdAt,
       modifiedTime: blog.updatedAt || blog.publishedAt || blog.createdAt,
-      authors: ["Ezy News"],
+      authors: ["Ezy Finance"],
       section: getCategoryName(blog.category),
-      tags: [getCategoryName(blog.category), "news", "breaking news"]
+      tags: [getCategoryName(blog.category), "finance blog", "market insights"]
     },
     twitter: {
       card: "summary_large_image",
       title: blog.title,
       description: description,
       images: [imageUrl],
-      creator: "@ezydigital",
+      creator: "@ezyfinance",
     },
     robots: {
       index: true,
@@ -287,7 +289,7 @@ export async function generateMetadata({ params }) {
 export default async function BlogDetail({ params }) {
   const { category, slug } = await params;
   const blog = await getBlog(category, slug);
-  const baseUrl = process.env.BASE_URL || "https://news.ezydigital.in";
+  const baseUrl = process.env.BASE_URL || "https://ezyfinance.info";
 
   if (!blog || getCategorySlug(blog.category) !== category) {
     notFound();
@@ -317,7 +319,7 @@ export default async function BlogDetail({ params }) {
     "jobTitle": "Founder & Content Publisher",
     // Uncomment and add social links if available
     // "sameAs": [
-    //   "https://twitter.com/ezydigital"
+    //   "https://x.com/ezyfinance"
     // ]
   };
 
@@ -349,7 +351,7 @@ export default async function BlogDetail({ params }) {
             <ol>
               <li><Link href="/">Home</Link></li>
               <li><Link href="/blog">Blog</Link></li>
-              <li><Link href={`/category/${getCategorySlug(blog.category)}`}>{getCategoryName(blog.category)}</Link></li>
+              <li><Link href={`/blog/${getCategorySlug(blog.category)}`}>{getCategoryName(blog.category)}</Link></li>
               <li aria-current="page">{blog.title}</li>
             </ol>
           </nav>
@@ -383,7 +385,7 @@ export default async function BlogDetail({ params }) {
 
               <header className="blog-header">
                 {blog.category && (
-                  <Link href={`/category/${getCategorySlug(blog.category)}`} className="blog-category">
+                  <Link href={`/blog/${getCategorySlug(blog.category)}`} className="blog-category">
                     {getCategoryName(blog.category)}
                   </Link>
                 )}
@@ -465,7 +467,7 @@ export default async function BlogDetail({ params }) {
                 {relatedBlogs?.length > 0 ? (
                   <div className="sidebar-related">
                     <div className="section-header left">
-                      <h2 className="section-title">Related News</h2>
+                      <h2 className="section-title">Related Blogs</h2>
                       <p className="section-subtitle">More from {getCategoryName(blog.category)}</p>
                     </div>
                     <Suspense fallback={<LoadingSkeleton />}>

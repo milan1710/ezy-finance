@@ -2,20 +2,20 @@ import Link from "next/link";
 import "./privacy-policy.css";
 
 export const metadata = {
-  title: "Privacy Policy - Ezy News",
-  description: "Read our privacy policy to understand how Ezy Digital collects, uses, and protects your personal information. We are committed to safeguarding your privacy.",
+  title: "Privacy Policy - Ezy Finance",
+  description: "Read our privacy policy to understand how Ezy Finance collects, uses, and protects your personal information. We are committed to safeguarding your privacy.",
   keywords: "privacy policy, data protection, personal information, GDPR compliance, privacy practices",
   openGraph: {
-    title: "Privacy Policy - Ezy News",
-    description: "Learn how Ezy Digital protects your personal information and respects your privacy.",
-    url: "https://news.ezydigital.in/privacy-policy",
-    siteName: "Ezy News",
+    title: "Privacy Policy - Ezy Finance",
+    description: "Learn how Ezy Finance protects your personal information and respects your privacy.",
+    url: "https://ezyfinance.info/privacy-policy",
+    siteName: "Ezy Finance",
     images: [
       {
         url: "/thumbnail/template.png",
         width: 1200,
         height: 630,
-        alt: "Privacy Policy - Ezy News"
+        alt: "Privacy Policy - Ezy Finance"
       }
     ],
     locale: "en_IN",
@@ -23,13 +23,13 @@ export const metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Privacy Policy - Ezy News",
-    description: "Learn how Ezy Digital protects your personal information and respects your privacy.",
+    title: "Privacy Policy - Ezy Finance",
+    description: "Learn how Ezy Finance protects your personal information and respects your privacy.",
     images: ["/thumbnail/template.png"],
-    creator: "@ezydigital",
+    creator: "@ezyfinance",
   },
   alternates: {
-    canonical: "https://news.ezydigital.in/privacy-policy",
+    canonical: "https://ezyfinance.info/privacy-policy",
   },
   robots: {
     index: true,
@@ -43,12 +43,12 @@ export default function PrivacyPolicyPage() {
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "WebPage",
-    "name": "Privacy Policy - Ezy News",
-    "description": "Privacy policy for Ezy News explaining how we collect, use, and protect your personal information.",
-    "url": "https://news.ezydigital.in/privacy-policy",
+    "name": "Privacy Policy - Ezy Finance",
+    "description": "Privacy policy for Ezy Finance explaining how we collect, use, and protect your personal information.",
+    "url": "https://ezyfinance.info/privacy-policy",
     "mainEntity": {
       "@type": "PrivacyPolicy",
-      "name": "Ezy News Privacy Policy",
+      "name": "Ezy Finance Privacy Policy",
       "datePublished": "2026-03-27",
       "dateModified": "2026-03-27"
     }
@@ -87,10 +87,10 @@ export default function PrivacyPolicyPage() {
               <div className="policy-section">
                 <h2 className="section-title">Introduction</h2>
                 <p>
-                  Welcome to Ezy News ("we," "our," or "us"). As a modern news and media platform, we are committed to protecting your privacy and being transparent about how we collect, use, and safeguard your information. This Privacy Policy explains our practices regarding data collection, analytics, cookies, third-party tools, and the use of AI-generated content.
+                  Welcome to Ezy Finance ("we," "our," or "us"). As a modern finance news and media platform, we are committed to protecting your privacy and being transparent about how we collect, use, and safeguard your information. This Privacy Policy explains our practices regarding data collection, analytics, cookies, third-party tools, and the use of AI-generated content.
                 </p>
                 <p>
-                  By using Ezy News, you agree to the terms described in this policy. If you do not agree, please do not use our website.
+                  By using Ezy Finance, you agree to the terms described in this policy. If you do not agree, please do not use our website.
                 </p>
               </div>
 
@@ -123,7 +123,7 @@ export default function PrivacyPolicyPage() {
               <div className="policy-section">
                 <h2 className="section-title">Cookies and Analytics</h2>
                 <p>
-                  Ezy News uses cookies and similar technologies to enhance your experience, analyze site usage, and deliver relevant content. Cookies help us remember your preferences and understand how visitors use our site.
+                  Ezy Finance uses cookies and similar technologies to enhance your experience, analyze site usage, and deliver relevant content. Cookies help us remember your preferences and understand how visitors use our site.
                 </p>
                 <p>
                   We use analytics tools (such as Google Analytics) to collect information about website traffic, user behavior, and performance. This data is used in aggregate to improve our services and does not personally identify you.
@@ -137,7 +137,7 @@ export default function PrivacyPolicyPage() {
               <div className="policy-section">
                 <h2 className="section-title">Third-Party Tools and Services</h2>
                 <p>
-                  We may use third-party tools and services, including analytics providers and advertising networks, to help us operate Ezy News. These third parties may collect information about your use of our website through cookies, pixels, or similar technologies.
+                  We may use third-party tools and services, including analytics providers and advertising networks, to help us operate Ezy Finance. These third parties may collect information about your use of our website through cookies, pixels, or similar technologies.
                 </p>
                 <p>
                   We do not control these third parties and are not responsible for their privacy practices. Please review their privacy policies for more information.
@@ -147,7 +147,7 @@ export default function PrivacyPolicyPage() {
               <div className="policy-section">
                 <h2 className="section-title">AI-Generated Content</h2>
                 <p>
-                  Some articles and news stories on Ezy News are generated or assisted by artificial intelligence (AI) systems. All AI-generated content is reviewed for accuracy and readability, but may not always reflect the views of Ezy News or its editors. We strive to ensure that all published content is accurate, timely, and trustworthy.
+                  Some articles and news stories on Ezy Finance are generated or assisted by artificial intelligence (AI) systems. All AI-generated content is reviewed for accuracy and readability, but may not always reflect the views of Ezy Finance or its editors. We strive to ensure that all published content is accurate, timely, and trustworthy.
                 </p>
               </div>
 
@@ -216,7 +216,7 @@ export default function PrivacyPolicyPage() {
                 <h2 className="section-title">Contact Us</h2>
                 <p>If you have any questions about this Privacy Policy, please contact us:</p>
                 <div className="contact-details">
-                  <p><strong>Ezy News</strong></p>
+                  <p><strong>Ezy Finance</strong></p>
                   <p>📍 Address: 212, 3rd Floor, Nilkamal Complex, Adarsh Street, Upleta - 360490</p>
                   <p>📞 Phone: <a href="tel:+919512648085">+91 9512648085</a></p>
                   <p>📧 Email: <a href="mailto:kansaramilan1710@gmail.com">kansaramilan1710@gmail.com</a></p>

@@ -2,6 +2,7 @@ import connectDB from "@/lib/mongodb";
 import Blog from "@/models/Blog";
 import Category from "@/models/Category";
 import { refreshIndexingSurfaces } from "@/lib/indexing-routes";
+import { BLOG_CONTENT_TYPE } from "@/lib/content-type";
 import { slugify } from "@/utils/slugify";
 import { NextResponse } from "next/server";
 
@@ -45,7 +46,9 @@ export async function POST(request) {
       content,
       slug,
       category: category.name,
+      contentType: BLOG_CONTENT_TYPE,
       thumbnail: thumbnail || "/thumbnail/template.png",
+      image: thumbnail || "/thumbnail/template.png",
       author: "Milan Soni",
     });
 

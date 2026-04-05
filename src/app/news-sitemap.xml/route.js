@@ -12,6 +12,7 @@ import {
   getCanonicalImageUrl,
   getPrimaryDate,
 } from "@/lib/publishing";
+import { getNewsFilter } from "@/lib/content-type";
 
 export const revalidate = 300;
 
@@ -23,12 +24,12 @@ export async function GET() {
   try {
     await connectDB();
 
-    const blogs = await Blog.find({
+    const blogs = await Blog.find(getNewsFilter({
       $or: [
         { publishedAt: { $gte: cutoff } },
         { createdAt: { $gte: cutoff } },
       ],
-    })
+    }))
       .sort({ publishedAt: -1, createdAt: -1 })
       .limit(MAX_NEWS_SITEMAP_URLS)
       .select("title slug category image thumbnail publishedAt createdAt")

@@ -16,6 +16,10 @@ export function generateBlogUrl(categorySlug, blogSlug) {
   return `/blog/${categorySlug}/${blogSlug}`;
 }
 
+export function generateNewsUrl(blogSlug) {
+  return `/news/${blogSlug}`;
+}
+
 export function generateCategoryUrl(categorySlug) {
   return `/category/${categorySlug}`;
 }
@@ -33,5 +37,9 @@ export function getCategoryName(category) {
 }
 
 export function generateBlogUrlFromBlog(blog) {
-  return generateBlogUrl(getCategorySlug(blog?.category), blog?.slug || "");
+  if (blog?.contentType === "blog") {
+    return generateBlogUrl(getCategorySlug(blog?.category), blog?.slug || "");
+  }
+
+  return generateNewsUrl(blog?.slug || "");
 }

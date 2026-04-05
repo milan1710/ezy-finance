@@ -6,10 +6,18 @@ import AdsterraBanner from "@/components/Ads/AdsterraBanner";
 import SmartLinkCard from "@/components/Ads/SmartLinkCard";
 import { ADSTERRA_EXTRAS, ADSTERRA_PLACEMENT_MAP, isAdPlacementEnabled } from "@/lib/ad-settings";
 import { getAdSettings } from "@/lib/ad-settings-server";
+import { getNewsFilter } from "@/lib/content-type";
+import { PRIMARY_FINANCE_CATEGORIES, SITE_NAME, SITE_URL, X_HANDLE } from "@/lib/config";
 import { generateBlogUrlFromBlog, getCategoryName } from "@/utils/slugify";
 import "./homepage.css";
 
 export const dynamic = "force-dynamic";
+const NEXT_IMAGE_ALLOWED_HOSTS = new Set([
+  "c.ndtvimg.com",
+  "i.ndtvimg.com",
+  "images.unsplash.com",
+  "plus.unsplash.com",
+]);
 
 function LoadingSkeleton() {
   return (
@@ -44,28 +52,91 @@ function getSectionBlogs(blogs, categoryName, count = 4) {
     .slice(0, count);
 }
 
+function canUseNextImage(src = "") {
+  const value = String(src || "").trim();
+
+  if (!value) {
+    return false;
+  }
+
+  if (value.startsWith("/")) {
+    return true;
+  }
+
+  try {
+    const parsed = new URL(value);
+    return NEXT_IMAGE_ALLOWED_HOSTS.has(parsed.hostname);
+  } catch {
+    return false;
+  }
+}
+
+function SafeHomepageImage({ src, alt, className, fill = false, width, height, sizes, priority = false }) {
+  if (!src) {
+    return null;
+  }
+
+  if (canUseNextImage(src)) {
+    if (fill) {
+      return (
+        <Image
+          src={src}
+          alt={alt}
+          className={className}
+          fill
+          priority={priority}
+          sizes={sizes}
+        />
+      );
+    }
+
+    return (
+      <Image
+        src={src}
+        alt={alt}
+        className={className}
+        width={width}
+        height={height}
+        priority={priority}
+        sizes={sizes}
+      />
+    );
+  }
+
+  return (
+    // External RSS images can come from arbitrary hosts, so we intentionally bypass Next image optimization here.
+    // eslint-disable-next-line @next/next/no-img-element
+    <img
+      src={src}
+      alt={alt}
+      className={className}
+      loading={priority ? "eager" : "lazy"}
+    />
+  );
+}
+
 export async function generateMetadata() {
-  const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://news.ezydigital.in";
+  const baseUrl = SITE_URL;
 
   return {
-    title: "Ezy News - Breaking News, India News, World News, Tech & Business",
+    title: `${SITE_NAME} - Stock Market, IPO, Crypto, Business & Banking News`,
     description:
-      "Ezy News brings breaking news, India updates, world headlines, tech stories, business reports, and sports coverage in a modern fast-reading format.",
-    keywords: "breaking news, India news, world news, tech news, business news, sports news, Ezy News",
-    authors: [{ name: "Ezy News" }],
+      "Ezy Finance brings finance-first Hinglish coverage focused on stock market updates, IPO moves, crypto trends, business stories, and banking news.",
+    keywords: "stock market news, ipo news, crypto news, business news, banking news, finance news, Ezy Finance",
+    authors: [{ name: SITE_NAME }],
     metadataBase: new URL(baseUrl),
     openGraph: {
-      title: "Ezy News - Breaking News, India News, World News, Tech & Business",
+      title: `${SITE_NAME} - Stock Market, IPO, Crypto, Business & Banking News`,
       description:
-        "Read the latest breaking news, India updates, global stories, business developments, and tech headlines on Ezy News.",
+        "Read the latest stock market, IPO, crypto, business, and banking headlines on Ezy Finance.",
       url: baseUrl,
-      siteName: "Ezy News",
+      siteName: SITE_NAME,
       images: [
         {
           url: "/thumbnail/template.png",
           width: 1200,
           height: 630,
-          alt: "Ezy News homepage",
+          alt: `${SITE_NAME} homepage`,
         },
       ],
       locale: "en_IN",
@@ -73,11 +144,11 @@ export async function generateMetadata() {
     },
     twitter: {
       card: "summary_large_image",
-      title: "Ezy News - Breaking News, India News, World News, Tech & Business",
+      title: `${SITE_NAME} - Stock Market, IPO, Crypto, Business & Banking News`,
       description:
-        "Read the latest breaking news, India updates, global stories, business developments, and tech headlines on Ezy News.",
+        "Read the latest stock market, IPO, crypto, business, and banking headlines on Ezy Finance.",
       images: ["/thumbnail/template.png"],
-      creator: "@ezydigital",
+      creator: X_HANDLE,
     },
     alternates: {
       canonical: baseUrl,
@@ -93,15 +164,15 @@ function FeaturedPanel({ main, side, adSettings }) {
       <div className="section-heading">
         <div>
           <span className="eyebrow">Top Story</span>
-          <h1 className="section-title">Breaking News Right Now</h1>
+          <h1 className="section-title">Finance News Right Now</h1>
         </div>
-        <p className="section-note">Fast updates, premium reading experience, and a newsroom-first layout.</p>
+        <p className="section-note">Fast finance updates, premium reading experience, and a newsroom-first layout.</p>
       </div>
 
       <div className="featured-layout">
         <Link href={generateBlogUrlFromBlog(main)} className="featured-main-card">
           {main.image ? (
-            <Image
+            <SafeHomepageImage
               src={main.image}
               alt={main.title}
               className="featured-main-image"
@@ -143,7 +214,7 @@ function FeaturedPanel({ main, side, adSettings }) {
                 </div>
               </div>
               {blog.image ? (
-                <Image
+                <SafeHomepageImage
                   src={blog.image}
                   alt={blog.title}
                   className="featured-side-image"
@@ -168,6 +239,58 @@ function FeaturedPanel({ main, side, adSettings }) {
         </div>
       ) : null}
 
+    </section>
+  );
+}
+
+function HomepageHero() {
+  return (
+    <section className="homepage-editorial-hero">
+      <div className="container">
+        <div className="homepage-hero-layout">
+          <div className="homepage-editorial-copy">
+            <span className="eyebrow">Ezy Finance</span>
+            <div className="homepage-hero-orb homepage-hero-orb-one"></div>
+            <div className="homepage-hero-orb homepage-hero-orb-two"></div>
+            <div className="homepage-hero-gridlines"></div>
+            <h1>Har finance topic ko clean Hinglish me samjho, bina noise ke.</h1>
+            <p>
+              Yahan fast finance updates ke saath readable explainers bhi milte hain. Better reading experience,
+              category-wise discovery, aur practical clarity ke saath pura platform ko balanced rakha gaya hai.
+            </p>
+            <div className="homepage-hero-stats">
+              <span className="homepage-stat-pill">Stock Market</span>
+              <span className="homepage-stat-pill">IPO</span>
+              <span className="homepage-stat-pill">Crypto</span>
+            </div>
+            <div className="homepage-hero-actions">
+              <a href="#latest-news" className="hero-primary-link">Read News</a>
+              <Link href="/blog" className="hero-secondary-link">Explore Blogs</Link>
+            </div>
+            <div className="homepage-hero-ticker" aria-hidden="true">
+              <span>Stocks</span>
+              <span>Mutual Funds</span>
+              <span>IPO</span>
+              <span>Crypto</span>
+              <span>Banking</span>
+              <span>Business</span>
+            </div>
+          </div>
+
+          <div className="homepage-hero-side">
+            <div className="homepage-side-card primary">
+              <span className="homepage-side-label">Reading Style</span>
+              <strong>Short updates + deep context</strong>
+              <p>News ke liye speed aur blogs ke liye clarity, dono ek hi clean flow me.</p>
+            </div>
+            <div className="homepage-side-card">
+              <span className="homepage-side-label">Coverage</span>
+              <strong>Stocks, IPO, Crypto, Banking</strong>
+              <p>Core finance categories ko readable Hinglish format me organize kiya gaya hai.</p>
+            </div>
+          </div>
+        </div>
+      </div>
     </section>
   );
 }
@@ -226,10 +349,10 @@ export default async function Home({ searchParams }) {
   await connectDB();
   const Blog = (await import("@/models/Blog")).default;
 
-  const totalBlogs = await Blog.countDocuments({});
+  const totalBlogs = await Blog.countDocuments(getNewsFilter());
   const totalPages = Math.ceil(totalBlogs / postsPerPage);
 
-  const blogs = await Blog.find({})
+  const blogs = await Blog.find(getNewsFilter())
     .sort({ publishedAt: -1, createdAt: -1 })
     .skip((currentPage - 1) * postsPerPage)
     .limit(postsPerPage)
@@ -239,13 +362,16 @@ export default async function Home({ searchParams }) {
   const adSettings = await getAdSettings();
   const { main, side, remaining } = getLeadBlogs(serializedBlogs);
   const trendingBlogs = serializedBlogs.slice(0, 5);
-  const techBlogs = getSectionBlogs(serializedBlogs, "Tech");
+  const stockMarketBlogs = getSectionBlogs(serializedBlogs, PRIMARY_FINANCE_CATEGORIES[0]);
+  const ipoBlogs = getSectionBlogs(serializedBlogs, PRIMARY_FINANCE_CATEGORIES[1]);
+  const cryptoBlogs = getSectionBlogs(serializedBlogs, PRIMARY_FINANCE_CATEGORIES[2]);
   const businessBlogs = getSectionBlogs(serializedBlogs, "Business");
-  const sportsBlogs = getSectionBlogs(serializedBlogs, "Sports");
+  const bankingBlogs = getSectionBlogs(serializedBlogs, PRIMARY_FINANCE_CATEGORIES[4]);
   const smartlinkConfig = ADSTERRA_EXTRAS.find((item) => item.id === "smartlink");
 
   return (
     <div className="homepage">
+      <HomepageHero />
       <FeaturedPanel main={main} side={side} adSettings={adSettings} />
 
       <div className="container homepage-main-grid">
@@ -259,12 +385,12 @@ export default async function Home({ searchParams }) {
             </div>
           ) : null}
 
-          <div className="section-heading compact">
+          <div className="section-heading compact" id="latest-news">
             <div>
               <span className="eyebrow">Latest</span>
-              <h2 className="section-title">Latest News</h2>
+              <h2 className="section-title">Latest Finance News</h2>
             </div>
-            <p className="section-note">Fresh headlines across India, world, business, and technology.</p>
+            <p className="section-note">Fresh headlines across stock market, IPO, crypto, business, and banking.</p>
           </div>
 
           <Suspense fallback={<LoadingSkeleton />}>
@@ -305,9 +431,11 @@ export default async function Home({ searchParams }) {
             </div>
           )}
 
-          <CategorySection title="Tech" blogs={techBlogs} />
+          <CategorySection title={PRIMARY_FINANCE_CATEGORIES[0]} blogs={stockMarketBlogs} />
+          <CategorySection title={PRIMARY_FINANCE_CATEGORIES[1]} blogs={ipoBlogs} />
+          <CategorySection title={PRIMARY_FINANCE_CATEGORIES[2]} blogs={cryptoBlogs} />
           <CategorySection title="Business" blogs={businessBlogs} />
-          <CategorySection title="Sports" blogs={sportsBlogs} />
+          <CategorySection title={PRIMARY_FINANCE_CATEGORIES[4]} blogs={bankingBlogs} />
         </section>
 
         <div className="homepage-secondary-column">
