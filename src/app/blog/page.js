@@ -5,6 +5,8 @@ import Blog from "@/models/Blog";
 import dbConnect from "@/lib/mongodb";
 import { generateBlogUrlFromBlog, getCategoryName } from "@/utils/slugify";
 
+export const dynamic = "force-dynamic";
+
 export default async function BlogListPage() {
   try {
     await dbConnect();

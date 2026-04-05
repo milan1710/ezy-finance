@@ -2,19 +2,23 @@
 
 .categories-page {
   min-height: 100vh;
-  background: #ffffff;
+  background:
+    radial-gradient(circle at top, rgba(229, 9, 20, 0.06), transparent 24%),
+    linear-gradient(180deg, #ffffff 0%, #f9fafb 100%);
 }
 
 .container {
-  max-width: 1280px;
+  max-width: 1360px;
   margin: 0 auto;
   padding: 0 24px;
 }
 
 /* ===== HERO SECTION ===== */
 .categories-hero {
-  background: linear-gradient(135deg, #dc2626 0%, #991b1b 100%);
-  padding: clamp(60px, 10vw, 100px) 0;
+  background:
+    radial-gradient(circle at top left, rgba(255,255,255,0.14) 0%, transparent 34%),
+    linear-gradient(135deg, #8f1017 0%, #dc2626 52%, #4b1016 100%);
+  padding: clamp(64px, 10vw, 104px) 0;
   position: relative;
   overflow: hidden;
 }
@@ -34,7 +38,7 @@
   position: relative;
   z-index: 1;
   text-align: center;
-  max-width: 800px;
+  max-width: 840px;
   margin: 0 auto;
 }
 
@@ -42,15 +46,16 @@
   font-size: clamp(2rem, 6vw, 3.5rem);
   font-weight: 800;
   color: #ffffff;
-  margin-bottom: 20px;
-  line-height: 1.2;
+  margin-bottom: 18px;
+  line-height: 1.08;
+  letter-spacing: -0.04em;
 }
 
 .hero-description {
   font-size: clamp(1rem, 2vw, 1.2rem);
   color: rgba(255, 255, 255, 0.95);
   margin-bottom: 32px;
-  line-height: 1.6;
+  line-height: 1.75;
   max-width: 600px;
   margin-left: auto;
   margin-right: auto;
@@ -69,11 +74,11 @@
   gap: 8px;
   background: rgba(255, 255, 255, 0.2);
   backdrop-filter: blur(10px);
-  padding: 10px 20px;
+  padding: 12px 20px;
   border-radius: 40px;
   color: white;
-  font-size: 1rem;
-  font-weight: 500;
+  font-size: 0.96rem;
+  font-weight: 700;
 }
 
 .stat svg {
@@ -82,17 +87,17 @@
 
 /* ===== CATEGORIES GRID SECTION ===== */
 .categories-grid-section {
-  padding: clamp(40px, 8vw, 80px) 0;
+  padding: clamp(52px, 8vw, 88px) 0;
 }
 
 .section-header {
   text-align: center;
-  margin-bottom: 48px;
+  margin-bottom: 54px;
 }
 
 .section-title {
   font-size: clamp(1.8rem, 4vw, 2.5rem);
-  font-weight: 700;
+  font-weight: 800;
   color: #1f2937;
   margin-bottom: 12px;
   position: relative;
@@ -115,13 +120,14 @@
   font-size: 1rem;
   color: #6b7280;
   margin-top: 24px;
+  line-height: 1.7;
 }
 
 /* ===== CATEGORIES GRID ===== */
 .categories-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-  gap: 30px;
+  gap: 28px;
 }
 
 .category-card-link {
@@ -132,18 +138,19 @@
 
 .category-card {
   position: relative;
-  border-radius: 16px;
+  border-radius: 24px;
   overflow: hidden;
   aspect-ratio: 4 / 3;
   cursor: pointer;
   background: linear-gradient(135deg, #fee2e2 0%, #fef2f2 100%);
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+  border: 1px solid rgba(255,255,255,0.38);
+  box-shadow: 0 16px 36px rgba(15, 23, 42, 0.1);
   transition: all 0.3s ease;
 }
 
 .category-card:hover {
   transform: translateY(-6px);
-  box-shadow: 0 12px 28px rgba(220, 38, 38, 0.2);
+  box-shadow: 0 20px 42px rgba(220, 38, 38, 0.2);
 }
 
 .category-card-image {
@@ -178,7 +185,7 @@
   );
   display: flex;
   align-items: flex-end;
-  padding: 20px;
+  padding: 22px;
   transition: all 0.3s ease;
 }
 
@@ -202,8 +209,8 @@
 }
 
 .category-card-title {
-  font-size: 1.3rem;
-  font-weight: 700;
+  font-size: 1.36rem;
+  font-weight: 800;
   color: #ffffff;
   margin-bottom: 8px;
   text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
@@ -218,8 +225,8 @@
   backdrop-filter: blur(8px);
   padding: 4px 12px;
   border-radius: 20px;
-  font-size: 0.75rem;
-  font-weight: 500;
+  font-size: 0.76rem;
+  font-weight: 700;
   color: #ffffff;
   margin-top: 8px;
   transition: all 0.3s ease;
@@ -235,8 +242,8 @@
   align-items: center;
   gap: 8px;
   margin-top: 12px;
-  font-size: 0.85rem;
-  font-weight: 600;
+  font-size: 0.86rem;
+  font-weight: 700;
   color: #fbbf24;
   opacity: 0;
   transform: translateX(-10px);

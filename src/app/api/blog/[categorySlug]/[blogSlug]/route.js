@@ -1,6 +1,8 @@
 import connectDB from "@/lib/mongodb";
 import Blog from "@/models/Blog";
 import Category from "@/models/Category";
+import { refreshIndexingSurfaces } from "@/lib/indexing-routes";
+import { notifySearchEnginesOfDelete } from "@/lib/search-indexing";
 import { NextResponse } from "next/server";
 
 // ✅ GET BLOG
@@ -90,6 +92,10 @@ export async function DELETE(request, context) {
         { status: 404 }
       );
     }
+
+    await notifySearchEnginesOfDelete(blog.toObject ? blog.toObject() : blog);
+
+    refreshIndexingSurfaces();
 
     return NextResponse.json({
       success: true,

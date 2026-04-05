@@ -41,6 +41,10 @@
   overflow: hidden;
 }
 
+.blog-top-mobile-ad {
+  display: none;
+}
+
 .blog-detail-thumbnail {
   overflow: hidden;
   background: #0f172a;
@@ -49,6 +53,10 @@
 .blog-detail-thumbnail > div {
   width: 100%;
   aspect-ratio: 16 / 9;
+}
+
+.blog-hero-ad {
+  padding: 20px 24px 0;
 }
 
 .blog-header {
@@ -123,6 +131,10 @@
   display: block;
 }
 
+.blog-content-block + .blog-content-block {
+  margin-top: 0.4rem;
+}
+
 .blog-content h1,
 .blog-content h2,
 .blog-content h3 {
@@ -181,6 +193,15 @@
   padding: 24px;
 }
 
+.blog-inline-ad {
+  margin: 1.4rem 0 1.7rem;
+}
+
+.blog-footer-ad,
+.blog-related-ad {
+  padding: 0 24px 24px;
+}
+
 .share-section h3 {
   margin-bottom: 12px;
   font-size: 1rem;
@@ -232,6 +253,9 @@
 .article-sidebar {
   position: sticky;
   top: 96px;
+  display: grid;
+  gap: 18px;
+  align-content: start;
 }
 
 .sidebar-related {
@@ -300,13 +324,21 @@
 
   .blog-header,
   .blog-content,
-  .share-section {
+  .share-section,
+  .blog-hero-ad,
+  .blog-footer-ad,
+  .blog-related-ad {
     padding-left: 16px;
     padding-right: 16px;
   }
 
   .blog-header {
     padding-top: 18px;
+  }
+
+  .blog-top-mobile-ad {
+    display: block;
+    margin-bottom: 16px;
   }
 
   .blog-title {

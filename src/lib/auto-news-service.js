@@ -2,12 +2,15 @@ import slugify from "slugify";
 import dbConnect from "@/lib/mongodb";
 import Blog from "@/models/Blog";
 import Category from "@/models/Category";
+import AutoNewsState from "@/models/AutoNewsState";
 import { fetchNdtvNews } from "@/lib/rss";
 import { generateHinglishArticle } from "@/lib/ai";
 import { detectCategory, sortNewsByPriority, scoreNewsPriority } from "@/lib/category";
 import { SITE_URL } from "@/lib/config";
+import { getAllRssSources, getRssSourceByKey } from "@/lib/rss-sources";
 
 const JOB_LOCK_FLAG = "__EZY_NEWS_AUTO_PUBLISH_RUNNING__";
+const AUTO_NEWS_ROTATION_KEY = "rss-rotation";
 
 function hasPolicyViolation(text = "") {
   const blockedPatterns = [
@@ -36,6 +39,32 @@ function hasLowQualityTone(text = "") {
 
 function stripHtml(html = "") {
   return html.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
+}
+
+function isSportsHeadline(title = "", content = "") {
+  const text = `${title} ${content}`.toLowerCase();
+  const sportsKeywords = [
+    "ipl",
+    "cricket",
+    "bcci",
+    "t20",
+    "odi",
+    "test match",
+    "champions trophy",
+    "world cup",
+    "mumbai indians",
+    "royal challengers bengaluru",
+    "rajasthan royals",
+    "punjab kings",
+    "chennai super kings",
+    "kolkata knight riders",
+    "sunrisers hyderabad",
+    "lucknow super giants",
+    "gujarat titans",
+    "delhi capitals",
+  ];
+
+  return sportsKeywords.some((keyword) => text.includes(keyword));
 }
 
 function ensureEditorialLinks(content, categoryName) {
@@ -87,21 +116,58 @@ async function getOrCreateCategory(categoryName) {
   return category;
 }
 
-async function pingGoogleSitemap() {
-  const sitemapUrl = `${SITE_URL}/sitemap.xml`;
+async function getNextAutoRssSource() {
+  const sources = getAllRssSources();
+  const rotationState = await AutoNewsState.findOne({ key: AUTO_NEWS_ROTATION_KEY }).lean();
+  const lastSourceIndex = sources.findIndex((source) => source.key === rotationState?.value);
+  const nextSource = sources[(lastSourceIndex + 1 + sources.length) % sources.length];
 
-  try {
-    const response = await fetch(
-      `https://www.google.com/ping?sitemap=${encodeURIComponent(sitemapUrl)}`
-    );
+  await AutoNewsState.findOneAndUpdate(
+    { key: AUTO_NEWS_ROTATION_KEY },
+    { value: nextSource.key },
+    { upsert: true, returnDocument: "after", setDefaultsOnInsert: true }
+  );
 
-    console.log("[AutoPublish] Google sitemap ping status:", response.status);
-  } catch (error) {
-    console.error("[AutoPublish] Google sitemap ping failed:", error);
-  }
+  return nextSource;
 }
 
-export async function generateSingleNewsPost({ debug = true } = {}) {
+function resolveCategoryName({ source, title, content }) {
+  if (source?.key === "ndtv-profit-latest" && isSportsHeadline(title, content)) {
+    return "Sports";
+  }
+
+  if (source?.categoryMode === "fixed" && source.categoryName) {
+    return source.categoryName;
+  }
+
+  return detectCategory(title, content);
+}
+
+async function resolveRssSource({ sourceKey, autoRotate }) {
+  if (sourceKey) {
+    const source = getRssSourceByKey(sourceKey);
+
+    if (!source) {
+      throw new Error(`Invalid RSS source selected: ${sourceKey}`);
+    }
+
+    return source;
+  }
+
+  if (autoRotate) {
+    return getNextAutoRssSource();
+  }
+
+  const fallbackSource = getAllRssSources()[0];
+
+  if (!fallbackSource) {
+    throw new Error("No RSS sources configured");
+  }
+
+  return fallbackSource;
+}
+
+export async function generateSingleNewsPost({ debug = true, sourceKey, autoRotate = false } = {}) {
   const startedAt = new Date();
 
   if (debug) {
@@ -124,10 +190,16 @@ export async function generateSingleNewsPost({ debug = true } = {}) {
     throw new Error("MongoDB connection failed");
   }
 
-  const newsItems = sortNewsByPriority(await fetchNdtvNews());
+  const selectedSource = await resolveRssSource({ sourceKey, autoRotate });
+
+  if (debug) {
+    console.log("[AutoPublish] Selected RSS source:", selectedSource);
+  }
+
+  const newsItems = sortNewsByPriority(await fetchNdtvNews(selectedSource.key));
 
   if (!Array.isArray(newsItems) || newsItems.length === 0) {
-    throw new Error("No news found");
+    throw new Error(`No news found for source ${selectedSource.label}`);
   }
 
     if (debug) {
@@ -170,7 +242,11 @@ export async function generateSingleNewsPost({ debug = true } = {}) {
 
     const aiResult = await generateHinglishArticle(item.title, item.content, {
       sourceUrl: item.link,
-      category: detectCategory(item.title, item.content),
+      category: resolveCategoryName({
+        source: selectedSource,
+        title: item.title,
+        content: item.content,
+      }),
       debug,
     });
 
@@ -178,7 +254,12 @@ export async function generateSingleNewsPost({ debug = true } = {}) {
       throw new Error("Invalid AI result");
     }
 
-    const categoryName = detectCategory(item.title || aiResult.title, item.content || aiResult.content);
+    const finalTitle = aiResult.title || item.title || "Untitled News";
+    const categoryName = resolveCategoryName({
+      source: selectedSource,
+      title: finalTitle,
+      content: item.content || aiResult.content,
+    });
     const category = await getOrCreateCategory(categoryName);
     const publishedAt = item.isoDate
       ? new Date(item.isoDate)
@@ -199,14 +280,14 @@ export async function generateSingleNewsPost({ debug = true } = {}) {
       continue;
     }
 
-    const baseSlug = slugify(item.title || aiResult.title, {
+    const baseSlug = slugify(finalTitle, {
       lower: true,
       strict: true,
       replacement: "-",
     });
 
     const blogData = {
-      title: item.title || aiResult.title || "Untitled News",
+      title: finalTitle,
       content: editorialContent,
       slug: baseSlug,
       category: category.name,
@@ -237,11 +318,14 @@ export async function generateSingleNewsPost({ debug = true } = {}) {
         publishedAt: savedPost.publishedAt,
       });
 
-      await pingGoogleSitemap();
-
       return {
         success: true,
         count: 1,
+        source: {
+          key: selectedSource.key,
+          label: selectedSource.label,
+          category: category.name,
+        },
         skippedDuplicates: skippedDuplicates.length,
         savedNews: [
           {
@@ -275,13 +359,19 @@ export async function generateSingleNewsPost({ debug = true } = {}) {
   return {
     success: true,
     count: 0,
+    source: {
+      key: selectedSource.key,
+      label: selectedSource.label,
+      category:
+        selectedSource.categoryMode === "fixed" ? selectedSource.categoryName : "Auto",
+    },
     skippedDuplicates: skippedDuplicates.length,
     savedNews: [],
     message: "No new publishable news item found",
   };
 }
 
-export async function runAutoPublishWithRetry({ retries = 3, debug = true } = {}) {
+export async function runAutoPublishWithRetry({ retries = 3, debug = true, sourceKey, autoRotate = false } = {}) {
   if (globalThis[JOB_LOCK_FLAG]) {
     console.log("[AutoPublish] Skip run, job already active");
     return {
@@ -301,7 +391,7 @@ export async function runAutoPublishWithRetry({ retries = 3, debug = true } = {}
     while (attemptsLeft > 0) {
       try {
         console.log(`[AutoPublish] Attempt ${attempt} of ${retries}`);
-        const result = await generateSingleNewsPost({ debug });
+        const result = await generateSingleNewsPost({ debug, sourceKey, autoRotate });
         console.log("[AutoPublish] Attempt successful");
         return result;
       } catch (error) {

@@ -12,7 +12,7 @@ async function executeScheduledJob() {
 
   try {
     console.log(`[AutoPublish] Cron started at ${startedAt}`);
-    const result = await runAutoPublishWithRetry({ retries: 3, debug: true });
+    const result = await runAutoPublishWithRetry({ retries: 3, debug: true, autoRotate: true });
     console.log("[AutoPublish] Cron completed:", result);
   } catch (error) {
     console.error("[AutoPublish] Cron failed:", error);
@@ -29,7 +29,7 @@ export function startAutoNewsScheduler() {
     return;
   }
 
-  const schedule = CRON_SCHEDULE || "0 */2 * * *";
+  const schedule = CRON_SCHEDULE || "0 * * * *";
 
   cron.schedule(schedule, async () => {
     await executeScheduledJob();

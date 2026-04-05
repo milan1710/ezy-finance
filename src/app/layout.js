@@ -1,15 +1,19 @@
 
 import Navbar from "@/components/Navbar/Navbar";
 import Footer from "@/components/Footer/Footer";
+import AdsterraBanner from "@/components/Ads/AdsterraBanner";
+import SocialBarScript from "@/components/Ads/SocialBarScript";
 import "../styles/globals.css";
 import Script from "next/script";
-import { Inter } from "next/font/google";
-import { SITE_URL, DEFAULT_TITLE, DEFAULT_DESCRIPTION } from "@/lib/config";
-
-const inter = Inter({
-  subsets: ["latin"],
-  display: "swap",
-});
+import { ADSTERRA_EXTRAS, ADSTERRA_PLACEMENT_MAP, isAdPlacementEnabled } from "@/lib/ad-settings";
+import { getAdSettings } from "@/lib/ad-settings-server";
+import {
+  SITE_URL,
+  DEFAULT_TITLE,
+  DEFAULT_DESCRIPTION,
+  GOOGLE_SITE_VERIFICATION,
+  GA_MEASUREMENT_ID,
+} from "@/lib/config";
 
 export const metadata = {
   metadataBase: new URL(SITE_URL),
@@ -81,36 +85,77 @@ export const metadata = {
     },
   },
   verification: {
-    google: "PUT_YOUR_GOOGLE_CODE_HERE",
+    google: GOOGLE_SITE_VERIFICATION || undefined,
   },
 };
 
-export default function RootLayout({ children }) {
+export const dynamic = "force-dynamic";
+
+async function getLatestHeadlines() {
+  try {
+    const connectDB = (await import("@/lib/mongodb")).default;
+    const Blog = (await import("@/models/Blog")).default;
+
+    await connectDB();
+
+    const blogs = await Blog.find({})
+      .sort({ updatedAt: -1, publishedAt: -1, createdAt: -1 })
+      .limit(3)
+      .lean();
+
+    return JSON.parse(JSON.stringify(blogs));
+  } catch (error) {
+    console.error("Failed to load latest headlines for navbar", error);
+    return [];
+  }
+}
+
+export default async function RootLayout({ children }) {
+  const latestHeadlines = await getLatestHeadlines();
+  const adSettings = await getAdSettings();
+  const socialBarConfig = ADSTERRA_EXTRAS.find((item) => item.id === "socialBar");
+
   return (
-    <html lang="en" className={inter.className} data-scroll-behavior="smooth">
+    <html lang="en" data-scroll-behavior="smooth">
       <head>
         <meta name="robots" content="index, follow" />
         <meta name="robots" content="max-image-preview:large" />
       </head>
       <body>
-        {/* Google Analytics Script */}
-        <Script
-          src="https://www.googletagmanager.com/gtag/js?id=G-7VF4QZR1SV"
-          strategy="afterInteractive"
+        {GA_MEASUREMENT_ID ? (
+          <>
+            <Script
+              src={`https://www.googletagmanager.com/gtag/js?id=${GA_MEASUREMENT_ID}`}
+              strategy="afterInteractive"
+            />
+
+            <Script id="google-analytics" strategy="afterInteractive">
+              {`
+                window.dataLayer = window.dataLayer || [];
+                function gtag(){dataLayer.push(arguments);}
+                gtag('js', new Date());
+                gtag('config', '${GA_MEASUREMENT_ID}');
+              `}
+            </Script>
+          </>
+        ) : null}
+
+        <SocialBarScript
+          enabled={Boolean(adSettings.globalAdsEnabled && adSettings.socialBar)}
+          src={socialBarConfig?.scriptSrc}
         />
-
-        <Script id="google-analytics" strategy="afterInteractive">
-          {`
-            window.dataLayer = window.dataLayer || [];
-            function gtag(){dataLayer.push(arguments);}
-            gtag('js', new Date());
-            gtag('config', 'G-7VF4QZR1SV');
-          `}
-        </Script>
-
-        <Navbar />
+        <Navbar latestHeadlines={latestHeadlines} />
         <main>{children}</main>
         <Footer />
+        {isAdPlacementEnabled(adSettings, "mobileSticky320x50") ? (
+          <AdsterraBanner
+            placement={ADSTERRA_PLACEMENT_MAP.mobileSticky320x50}
+            slotClassName="ad-slot-mobile"
+            wrapperClassName="site-mobile-sticky-ad"
+            stickyMobile
+            viewport="mobile"
+          />
+        ) : null}
       </body>
     </html>
   );

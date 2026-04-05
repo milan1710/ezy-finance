@@ -1,4 +1,5 @@
 import Parser from "rss-parser";
+import { getRssSourceByKey } from "@/lib/rss-sources";
 
 const parser = new Parser({
   customFields: {
@@ -10,14 +11,15 @@ const parser = new Parser({
  * Fetch and parse NDTV RSS.
  * Returns RSS-native image first and only falls back to empty string.
  */
-export async function fetchNdtvNews() {
-  const url = process.env.RSS_FEED_URL;
-  if (!url) {
-    throw new Error("Missing required environment variable: RSS_FEED_URL");
+export async function fetchNdtvNews(sourceKey) {
+  const source = getRssSourceByKey(sourceKey);
+
+  if (!source) {
+    throw new Error(`Unsupported RSS source: ${sourceKey}`);
   }
 
   try {
-    const feed = await parser.parseURL(url);
+    const feed = await parser.parseURL(source.url);
 
     return (feed.items || []).map((item) => {
       const title = item.title || "";
@@ -37,10 +39,19 @@ export async function fetchNdtvNews() {
 
       console.log("FINAL IMAGE:", image);
 
-      return { title, content, link, pubDate, isoDate, image };
+      return {
+        title,
+        content,
+        link,
+        pubDate,
+        isoDate,
+        image,
+        sourceKey: source.key,
+        sourceLabel: source.label,
+      };
     });
   } catch (err) {
-    console.error("Failed to fetch NDTV RSS:", err);
+    console.error(`Failed to fetch NDTV RSS for ${sourceKey}:`, err);
     return [];
   }
 }

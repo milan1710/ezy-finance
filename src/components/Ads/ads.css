@@ -1,0 +1,143 @@
+.ad-shell {
+  width: 100%;
+  display: grid;
+  gap: 10px;
+  justify-items: center;
+}
+
+.ad-shell-header {
+  display: flex;
+  justify-content: center;
+  width: 100%;
+}
+
+.ad-shell-header span {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: rgba(229, 9, 20, 0.08);
+  color: var(--brand);
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.ad-slot {
+  width: min(100%, var(--ad-width));
+  min-height: var(--ad-height);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  border-radius: 20px;
+  background: linear-gradient(180deg, #ffffff 0%, #fff5f5 100%);
+  border: 1px solid rgba(226, 232, 240, 0.92);
+  box-shadow: 0 12px 28px rgba(15, 23, 42, 0.06);
+}
+
+.ad-slot iframe {
+  border: 0;
+  display: block;
+  margin: 0 auto;
+}
+
+.ad-shell[data-ad-status="failed"] {
+  display: none;
+}
+
+.ad-shell-desktop-only {
+  display: grid;
+}
+
+.ad-shell-mobile-only {
+  display: none;
+}
+
+.ad-slot-desktop {
+  display: flex;
+}
+
+.ad-slot-mobile {
+  display: none;
+}
+
+.ad-shell-sticky-mobile {
+  position: fixed;
+  left: 50%;
+  bottom: 14px;
+  transform: translateX(-50%);
+  z-index: 90;
+  width: min(calc(100vw - 18px), 340px);
+}
+
+.ad-shell-sticky-mobile .ad-slot {
+  border-radius: 16px;
+}
+
+.smartlink-card {
+  display: grid;
+  gap: 14px;
+  padding: 22px;
+  border-radius: 24px;
+  background:
+    linear-gradient(135deg, rgba(17, 24, 39, 0.98) 0%, rgba(127, 29, 29, 0.95) 100%);
+  color: #ffffff;
+  box-shadow: 0 20px 40px rgba(15, 23, 42, 0.14);
+}
+
+.smartlink-label {
+  display: inline-flex;
+  width: fit-content;
+  padding: 6px 10px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.14);
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.smartlink-card h3 {
+  color: #ffffff;
+  font-size: 1.2rem;
+}
+
+.smartlink-card p {
+  color: rgba(255, 255, 255, 0.82);
+  font-size: 0.96rem;
+  line-height: 1.7;
+}
+
+.smartlink-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: fit-content;
+  min-height: 44px;
+  padding: 0 18px;
+  border-radius: 999px;
+  background: #ffffff;
+  color: #7f1d1d;
+  font-weight: 700;
+}
+
+@media (max-width: 900px) {
+  .ad-shell-desktop-only {
+    display: none;
+  }
+
+  .ad-shell-mobile-only {
+    display: grid;
+  }
+
+  .ad-slot-desktop {
+    display: none;
+  }
+
+  .ad-slot-mobile {
+    display: flex;
+  }
+}

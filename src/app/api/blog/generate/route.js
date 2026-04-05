@@ -2,12 +2,14 @@ import connectDB from "@/lib/mongodb";
 import Blog from "@/models/Blog";
 import Category from "@/models/Category";
 import { generateBlog } from "@/lib/ai";
+import { detectCategory } from "@/lib/category";
+import { refreshIndexingSurfaces } from "@/lib/indexing-routes";
 import { slugify } from "@/utils/slugify";
 import { NextResponse } from "next/server";
 
 export async function POST(request) {
   try {
-    const { topic, categoryId } = await request.json();
+    const { topic } = await request.json();
     
     // Validate input
     if (!topic) {
@@ -17,28 +19,23 @@ export async function POST(request) {
       );
     }
     
-    if (!categoryId) {
-      return NextResponse.json(
-        { error: "Category ID is required" },
-        { status: 400 }
-      );
-    }
-    
     await connectDB();
-    
-    // Get category
-    const category = await Category.findById(categoryId);
+
+    const categoryName = detectCategory(topic);
+    const categorySlug = slugify(categoryName);
+    let category = await Category.findOne({ slug: categorySlug });
+
     if (!category) {
-      return NextResponse.json(
-        { error: "Category not found" },
-        { status: 404 }
-      );
+      category = await Category.create({
+        name: categoryName,
+        slug: categorySlug,
+      });
     }
     
     // Generate blog content using AI
-    let content;
+    let aiResult;
     try {
-      content = await generateBlog(topic, category.name);
+      aiResult = await generateBlog(topic, categoryName);
     } catch (aiError) {
       console.error("AI generation error:", aiError);
       return NextResponse.json(
@@ -46,21 +43,31 @@ export async function POST(request) {
         { status: 500 }
       );
     }
+
+    const generatedTitle = aiResult?.title || topic;
+    const generatedContent = aiResult?.content || "";
+
+    if (!generatedContent) {
+      return NextResponse.json(
+        { error: "AI returned empty content. Please try again." },
+        { status: 500 }
+      );
+    }
     
     // Generate slug
-    let slug = slugify(topic);
+    let slug = slugify(generatedTitle);
     let existingBlog = await Blog.findOne({ slug });
     let counter = 1;
     while (existingBlog) {
-      slug = `${slugify(topic)}-${counter}`;
+      slug = `${slugify(generatedTitle)}-${counter}`;
       existingBlog = await Blog.findOne({ slug });
       counter++;
     }
     
     // Create blog
     const blog = await Blog.create({
-      title: topic,
-      content: content,
+      title: generatedTitle,
+      content: generatedContent,
       slug: slug,
       category: category.name,
       thumbnail: "/thumbnail/template.png",
@@ -68,6 +75,8 @@ export async function POST(request) {
       createdAt: new Date(),
       updatedAt: new Date()
     });
+
+    refreshIndexingSurfaces();
     
     return NextResponse.json({
       success: true,
@@ -81,6 +90,7 @@ export async function POST(request) {
         createdAt: blog.createdAt,
         updatedAt: blog.updatedAt
       },
+      detectedCategory: category.name,
       url: `/blog/${category.slug}/${slug}`
     }, { status: 201 });
     

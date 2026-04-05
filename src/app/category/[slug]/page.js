@@ -5,6 +5,8 @@ import Link from "next/link";
 import { generateBlogUrlFromBlog, getCategoryName } from "@/utils/slugify";
 import "./category-page.css";
 
+export const dynamic = "force-dynamic";
+
 function formatDate(dateString) {
   if (!dateString) return "";
   return new Date(dateString).toLocaleDateString("en-IN", {

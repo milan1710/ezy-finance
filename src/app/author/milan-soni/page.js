@@ -7,6 +7,8 @@ import { AUTHOR_NAME, AUTHOR_EMAIL } from "@/lib/config";
 import { generateBlogUrlFromBlog } from "@/utils/slugify";
 import "./author.css";
 
+export const dynamic = "force-dynamic";
+
 export const metadata = {
   title: `${AUTHOR_NAME} - Author | Ezy News`,
   description: `Meet ${AUTHOR_NAME}, Founder & Content Publisher at Ezy News. Expert in digital marketing, AI, and news publishing. Connect for insights and updates.`,

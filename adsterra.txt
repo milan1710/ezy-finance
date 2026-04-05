@@ -1,0 +1,69 @@
+<script>
+  atOptions = {
+    'key' : '802cd90eaf41f3e5ee2bd47615233902',
+    'format' : 'iframe',
+    'height' : 60,
+    'width' : 468,
+    'params' : {}
+  };
+</script>
+<script src="https://www.highperformanceformat.com/802cd90eaf41f3e5ee2bd47615233902/invoke.js"></script>
+
+
+<script>
+  atOptions = {
+    'key' : 'a1a5d3ae8b865b11dab4d481a522cd1c',
+    'format' : 'iframe',
+    'height' : 300,
+    'width' : 160,
+    'params' : {}
+  };
+</script>
+<script src="https://www.highperformanceformat.com/a1a5d3ae8b865b11dab4d481a522cd1c/invoke.js"></script>
+
+<script>
+  atOptions = {
+    'key' : '2c07f628a44446973ffe8af4c5d91316',
+    'format' : 'iframe',
+    'height' : 50,
+    'width' : 320,
+    'params' : {}
+  };
+</script>
+<script src="https://www.highperformanceformat.com/2c07f628a44446973ffe8af4c5d91316/invoke.js"></script>
+
+
+<script>
+  atOptions = {
+    'key' : 'd07f1fc26efd85fa96e444979509fc0b',
+    'format' : 'iframe',
+    'height' : 250,
+    'width' : 300,
+    'params' : {}
+  };
+</script>
+<script src="https://www.highperformanceformat.com/d07f1fc26efd85fa96e444979509fc0b/invoke.js"></script>
+
+
+<script>
+  atOptions = {
+    'key' : 'bdfc15c0711d19ff72aa6ada3c9e62bf',
+    'format' : 'iframe',
+    'height' : 600,
+    'width' : 160,
+    'params' : {}
+  };
+</script>
+<script src="https://www.highperformanceformat.com/bdfc15c0711d19ff72aa6ada3c9e62bf/invoke.js"></script>
+
+
+<script>
+  atOptions = {
+    'key' : '2d8d7165daa907bde8ff19c24eacbbed',
+    'format' : 'iframe',
+    'height' : 90,
+    'width' : 728,
+    'params' : {}
+  };
+</script>
+<script src="https://www.highperformanceformat.com/2d8d7165daa907bde8ff19c24eacbbed/invoke.js"></script>

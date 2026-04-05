@@ -3,9 +3,24 @@ import Image from "next/image";
 import Link from "next/link";
 import dbConnect from "@/lib/mongodb";
 import Blog from "@/models/Blog";
+import AdsterraBanner from "@/components/Ads/AdsterraBanner";
+import SmartLinkCard from "@/components/Ads/SmartLinkCard";
+import GoogleNewsSwgScript from "@/components/GoogleNewsSwgScript/GoogleNewsSwgScript";
 import ShareButtons from "@/components/ShareButtons/ShareButtons";
+import { ADSTERRA_EXTRAS, ADSTERRA_PLACEMENT_MAP, isAdPlacementEnabled } from "@/lib/ad-settings";
+import { getAdSettings } from "@/lib/ad-settings-server";
+import { getArticleBlocks } from "@/lib/article-content";
+import {
+  DEFAULT_IMAGE_HEIGHT,
+  DEFAULT_IMAGE_WIDTH,
+  PUBLICATION_NAME,
+  getAuthorName,
+  getCanonicalImageUrl,
+} from "@/lib/publishing";
 import { generateBlogUrlFromBlog, getCategoryName, getCategorySlug } from "@/utils/slugify";
 import "./news-detail.css";
+
+export const dynamic = "force-dynamic";
 
 function extractText(html, maxLength = 160) {
   if (!html) return "";
@@ -32,11 +47,19 @@ function injectInternalLinks(content, post, relatedPosts = []) {
 
 function generateNewsSchema(post, relatedPosts = []) {
   const baseUrl = "https://news.ezydigital.in";
+  const imageUrl = getCanonicalImageUrl(post);
   return {
     "@context": "https://schema.org",
     "@type": "NewsArticle",
     headline: post.title,
-    image: post.image ? [post.image] : [],
+    image: [
+      {
+        "@type": "ImageObject",
+        url: imageUrl,
+        width: DEFAULT_IMAGE_WIDTH,
+        height: DEFAULT_IMAGE_HEIGHT,
+      },
+    ],
     datePublished: post.publishedAt || post.createdAt,
     dateModified: post.updatedAt || post.publishedAt || post.createdAt,
     description: extractText(post.content, 180),
@@ -44,14 +67,16 @@ function generateNewsSchema(post, relatedPosts = []) {
     isAccessibleForFree: true,
     author: {
       "@type": "Person",
-      name: post.author || "Milan Soni",
+      name: getAuthorName(post),
     },
     publisher: {
       "@type": "Organization",
-      name: "Ezy News",
+      name: PUBLICATION_NAME,
       logo: {
         "@type": "ImageObject",
         url: `${baseUrl}/thumbnail/template.png`,
+        width: DEFAULT_IMAGE_WIDTH,
+        height: DEFAULT_IMAGE_HEIGHT,
       },
     },
     mainEntityOfPage: {
@@ -76,6 +101,7 @@ export async function generateMetadata({ params }) {
 
   const description = extractText(post.content, 160);
   const canonicalUrl = `https://news.ezydigital.in${generateBlogUrlFromBlog(post)}`;
+  const imageUrl = getCanonicalImageUrl(post);
 
   return {
     title: post.title,
@@ -87,7 +113,7 @@ export async function generateMetadata({ params }) {
       title: post.title,
       description,
       url: canonicalUrl,
-      images: post.image ? [{ url: post.image, alt: post.title }] : [],
+      images: [{ url: imageUrl, width: DEFAULT_IMAGE_WIDTH, height: DEFAULT_IMAGE_HEIGHT, alt: post.title }],
       type: "article",
       publishedTime: post.publishedAt || post.createdAt,
     },
@@ -95,7 +121,7 @@ export async function generateMetadata({ params }) {
       card: "summary_large_image",
       title: post.title,
       description,
-      images: post.image ? [post.image] : [],
+      images: [imageUrl],
     },
   };
 }
@@ -103,6 +129,7 @@ export async function generateMetadata({ params }) {
 export default async function NewsDetailPage({ params }) {
   const { slug } = await params;
   await dbConnect();
+  const adSettings = await getAdSettings();
 
   let post = null;
   let relatedPosts = [];
@@ -136,66 +163,130 @@ export default async function NewsDetailPage({ params }) {
 
   const image = post.image || "";
   const articleContent = injectInternalLinks(post.content, post, relatedPosts);
+  const articleBlocks = getArticleBlocks(articleContent);
   const schema = generateNewsSchema(post, relatedPosts);
   const shareUrl = `https://news.ezydigital.in${generateBlogUrlFromBlog(post)}`;
+  const smartlinkConfig = ADSTERRA_EXTRAS.find((item) => item.id === "smartlink");
 
   return (
     <>
+      <GoogleNewsSwgScript />
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }}
       />
 
-      <article className="news-detail-container">
-        <nav className="news-breadcrumb" aria-label="Breadcrumb">
-          <Link href="/">Home</Link>
-          <span>/</span>
-          <Link href={`/category/${getCategorySlug(post.category)}`}>{getCategoryName(post.category)}</Link>
-        </nav>
+      <div className="news-layout">
+        <article className="news-detail-container">
+          {isAdPlacementEnabled(adSettings, "mobileSticky320x50") ? (
+            <div className="article-top-mobile-ad">
+              <AdsterraBanner
+                placement={ADSTERRA_PLACEMENT_MAP.mobileSticky320x50}
+                slotClassName="ad-slot-mobile"
+                viewport="mobile"
+                stickyMobile
+              />
+            </div>
+          ) : null}
 
-        <h1 className="news-title">{post.title}</h1>
-        <div className="news-meta">
-          <span className="news-category">{getCategoryName(post.category)}</span>
-          <span className="news-date">{new Date(post.publishedAt || post.createdAt).toLocaleDateString("en-IN")}</span>
-        </div>
+          <nav className="news-breadcrumb" aria-label="Breadcrumb">
+            <Link href="/">Home</Link>
+            <span>/</span>
+            <Link href={`/category/${getCategorySlug(post.category)}`}>{getCategoryName(post.category)}</Link>
+          </nav>
 
-        {image ? (
-          <div className="news-image-wrap">
-            <Image
-              className="news-image"
-              src={image}
-              alt={post.title}
-              fill
-              sizes="(max-width: 768px) 100vw, 700px"
-              priority
-            />
+          <h1 className="news-title">{post.title}</h1>
+          <div className="news-meta">
+            <span className="news-category">{getCategoryName(post.category)}</span>
+            <span className="news-date">{new Date(post.publishedAt || post.createdAt).toLocaleDateString("en-IN")}</span>
           </div>
-        ) : null}
 
-        <div className="news-content" dangerouslySetInnerHTML={{ __html: articleContent }} />
-        <div className="share-section news-share-section">
-          <h3>Share this article</h3>
-          <ShareButtons title={post.title} url={shareUrl} />
-        </div>
-        <div className="news-source">
-          <a href={post.source} target="_blank" rel="nofollow noopener noreferrer">
-            Read original source
-          </a>
-        </div>
+          {image ? (
+            <div className="news-image-wrap">
+              <Image
+                className="news-image"
+                src={image}
+                alt={post.title}
+                fill
+                sizes="(max-width: 768px) 100vw, 700px"
+                priority
+              />
+            </div>
+          ) : null}
 
-        {relatedPosts.length > 0 && (
-          <section className="related-posts">
-            <h3>Related News</h3>
-            <ul className="related-list">
-              {relatedPosts.slice(0, 3).map((related) => (
-                <li key={related._id}>
-                  <Link href={generateBlogUrlFromBlog(related)}>{related.title}</Link>
-                </li>
-              ))}
-            </ul>
-          </section>
-        )}
-      </article>
+          {isAdPlacementEnabled(adSettings, "articleHero468x60") ? (
+            <div className="article-hero-ad">
+              <AdsterraBanner
+                placement={ADSTERRA_PLACEMENT_MAP.articleHero468x60}
+                slotClassName="ad-slot-desktop"
+                viewport="desktop"
+              />
+            </div>
+          ) : null}
+
+          <div className="news-content">
+            {articleBlocks.map((block, index) => {
+              const shouldShowSectionAd =
+                isAdPlacementEnabled(adSettings, "articleInline300x250") &&
+                index < articleBlocks.length - 1 &&
+                (index === 0 || index % 2 === 1);
+
+              return (
+                <React.Fragment key={`article-block-${index}`}>
+                  <div
+                    className="news-content-block"
+                    dangerouslySetInnerHTML={{ __html: block }}
+                  />
+                  {shouldShowSectionAd ? (
+                    <div className="article-section-ad">
+                      <AdsterraBanner
+                        placement={ADSTERRA_PLACEMENT_MAP.articleInline300x250}
+                      />
+                    </div>
+                  ) : null}
+                </React.Fragment>
+              );
+            })}
+          </div>
+
+          <div className="share-section news-share-section">
+            <h3>Share this article</h3>
+            <ShareButtons title={post.title} url={shareUrl} />
+          </div>
+          <div className="news-source">
+            <a href={post.source} target="_blank" rel="nofollow noopener noreferrer">
+              Read original source
+            </a>
+          </div>
+
+          {relatedPosts.length > 0 && (
+            <section className="related-posts">
+              <h3>Related News</h3>
+              <ul className="related-list">
+                {relatedPosts.slice(0, 3).map((related) => (
+                  <li key={related._id}>
+                    <Link href={generateBlogUrlFromBlog(related)}>{related.title}</Link>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
+        </article>
+
+        <aside className="news-rail">
+          {isAdPlacementEnabled(adSettings, "articleRail160x300") ? (
+            <AdsterraBanner
+              placement={ADSTERRA_PLACEMENT_MAP.articleRail160x300}
+              slotClassName="ad-slot-desktop"
+              wrapperClassName="news-rail-ad"
+              viewport="desktop"
+            />
+          ) : null}
+          {adSettings.globalAdsEnabled && adSettings.smartlink ? (
+            <SmartLinkCard href={smartlinkConfig?.href} />
+          ) : null}
+        </aside>
+      </div>
     </>
   );
 }

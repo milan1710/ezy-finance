@@ -4,11 +4,25 @@ import connectDB from "@/lib/mongodb";
 import Blog from "@/models/Blog";
 import BlogCard from "@/components/BlogCard/BlogCard";
 import Thumbnail from "@/components/Thumbnail/Thumbnail";
+import AdsterraBanner from "@/components/Ads/AdsterraBanner";
+import SmartLinkCard from "@/components/Ads/SmartLinkCard";
+import GoogleNewsSwgScript from "@/components/GoogleNewsSwgScript/GoogleNewsSwgScript";
 import ShareButtons from "@/components/ShareButtons/ShareButtons";
 import { Suspense } from "react";
 import { AUTHOR_NAME, AUTHOR_EMAIL } from "@/lib/config";
+import { ADSTERRA_EXTRAS, ADSTERRA_PLACEMENT_MAP, isAdPlacementEnabled } from "@/lib/ad-settings";
+import { getAdSettings } from "@/lib/ad-settings-server";
+import { getArticleBlocks } from "@/lib/article-content";
+import {
+  DEFAULT_IMAGE_HEIGHT,
+  DEFAULT_IMAGE_WIDTH,
+  PUBLICATION_NAME,
+  getCanonicalImageUrl,
+} from "@/lib/publishing";
 import { generateBlogUrlFromBlog, getCategoryName, getCategorySlug } from "@/utils/slugify";
 import "./blog-detail.css";
+
+export const dynamic = "force-dynamic";
 
 // Loading skeleton component
 function LoadingSkeleton() {
@@ -92,12 +106,20 @@ function formatDate(dateString) {
 
 // Generate Article Schema
 function generateArticleSchema(blog, baseUrl) {
+  const imageUrl = getCanonicalImageUrl(blog);
   return {
     "@context": "https://schema.org",
     "@type": "NewsArticle",
     headline: blog.title,
     description: extractText(blog.content, 200),
-    image: blog.image || blog.thumbnail || `${baseUrl}/thumbnail/template.png`,
+    image: [
+      {
+        "@type": "ImageObject",
+        url: imageUrl,
+        width: DEFAULT_IMAGE_WIDTH,
+        height: DEFAULT_IMAGE_HEIGHT,
+      },
+    ],
     datePublished: blog.publishedAt || blog.createdAt,
     dateModified: blog.updatedAt || blog.publishedAt || blog.createdAt,
     author: {
@@ -108,10 +130,12 @@ function generateArticleSchema(blog, baseUrl) {
     },
     publisher: {
       "@type": "Organization",
-      name: "Ezy News",
+      name: PUBLICATION_NAME,
       logo: {
         "@type": "ImageObject",
-        url: `${baseUrl}/thumbnail/template.png`
+        url: `${baseUrl}/thumbnail/template.png`,
+        width: DEFAULT_IMAGE_WIDTH,
+        height: DEFAULT_IMAGE_HEIGHT,
       }
     },
     mainEntityOfPage: {
@@ -206,7 +230,7 @@ export async function generateMetadata({ params }) {
   }
 
   const description = extractText(blog.content, 160);
-  const imageUrl = blog.image || blog.thumbnail || `${baseUrl}/thumbnail/template.png`;
+  const imageUrl = getCanonicalImageUrl(blog);
 
   return {
     title: blog.title,
@@ -273,8 +297,11 @@ export default async function BlogDetail({ params }) {
   const publishDate = formatDate(blog.publishedAt || blog.createdAt);
   const imageUrl = blog.image || blog.thumbnail || "";
   const relatedBlogs = await getRelatedBlogs(blog._id, blog.category);
+  const adSettings = await getAdSettings();
   const articleContent = injectInternalLinks(blog.content, blog, relatedBlogs);
+  const articleBlocks = getArticleBlocks(articleContent);
   const shareUrl = `${baseUrl}${generateBlogUrlFromBlog(blog)}`;
+  const smartlinkConfig = ADSTERRA_EXTRAS.find((item) => item.id === "smartlink");
 
 
   // Generate all schemas
@@ -296,6 +323,7 @@ export default async function BlogDetail({ params }) {
 
   return (
     <>
+      <GoogleNewsSwgScript />
       {/* JSON-LD Schemas */}
       <script
         type="application/ld+json"
@@ -328,9 +356,30 @@ export default async function BlogDetail({ params }) {
 
           <div className="article-layout">
             <article className="blog-article">
+              {isAdPlacementEnabled(adSettings, "mobileSticky320x50") ? (
+                <div className="blog-top-mobile-ad">
+                  <AdsterraBanner
+                    placement={ADSTERRA_PLACEMENT_MAP.mobileSticky320x50}
+                    slotClassName="ad-slot-mobile"
+                    viewport="mobile"
+                    stickyMobile
+                  />
+                </div>
+              ) : null}
+
               <div className="blog-detail-thumbnail">
                 <Thumbnail title={blog.title} imageUrl={imageUrl} />
               </div>
+
+              {isAdPlacementEnabled(adSettings, "articleHero468x60") ? (
+                <div className="blog-hero-ad">
+                  <AdsterraBanner
+                    placement={ADSTERRA_PLACEMENT_MAP.articleHero468x60}
+                    slotClassName="ad-slot-desktop"
+                    viewport="desktop"
+                  />
+                </div>
+              ) : null}
 
               <header className="blog-header">
                 {blog.category && (
@@ -365,10 +414,30 @@ export default async function BlogDetail({ params }) {
                 </div>
               </header>
 
-              <div
-                className="blog-content"
-                dangerouslySetInnerHTML={{ __html: articleContent }}
-              />
+              <div className="blog-content">
+                {articleBlocks.map((block, index) => {
+                  const shouldShowSectionAd =
+                    isAdPlacementEnabled(adSettings, "articleInline300x250") &&
+                    index < articleBlocks.length - 1 &&
+                    (index === 0 || index % 2 === 1);
+
+                  return (
+                    <div key={`blog-content-block-${index}`}>
+                      <div
+                        className="blog-content-block"
+                        dangerouslySetInnerHTML={{ __html: block }}
+                      />
+                      {shouldShowSectionAd ? (
+                        <div className="blog-inline-ad">
+                          <AdsterraBanner
+                            placement={ADSTERRA_PLACEMENT_MAP.articleInline300x250}
+                          />
+                        </div>
+                      ) : null}
+                    </div>
+                  );
+                })}
+              </div>
 
               <div className="share-section">
                 <h3>Share this article</h3>
@@ -376,21 +445,38 @@ export default async function BlogDetail({ params }) {
               </div>
             </article>
 
-            {relatedBlogs && relatedBlogs.length > 0 && (
+            {(relatedBlogs?.length > 0 ||
+              isAdPlacementEnabled(adSettings, "articleRail160x300") ||
+              (adSettings.globalAdsEnabled && adSettings.smartlink)) && (
               <aside className="article-sidebar">
-                <div className="sidebar-related">
-                  <div className="section-header left">
-                    <h2 className="section-title">Related News</h2>
-                    <p className="section-subtitle">More from {getCategoryName(blog.category)}</p>
-                  </div>
-                  <Suspense fallback={<LoadingSkeleton />}>
-                    <div className="sidebar-related-list">
-                      {relatedBlogs.map((relatedBlog) => (
-                        <BlogCard key={relatedBlog._id} blog={relatedBlog} />
-                      ))}
+                {isAdPlacementEnabled(adSettings, "articleRail160x300") ? (
+                  <AdsterraBanner
+                    placement={ADSTERRA_PLACEMENT_MAP.articleRail160x300}
+                    slotClassName="ad-slot-desktop"
+                    wrapperClassName="blog-sidebar-ad"
+                    viewport="desktop"
+                  />
+                ) : null}
+
+                {adSettings.globalAdsEnabled && adSettings.smartlink ? (
+                  <SmartLinkCard href={smartlinkConfig?.href} />
+                ) : null}
+
+                {relatedBlogs?.length > 0 ? (
+                  <div className="sidebar-related">
+                    <div className="section-header left">
+                      <h2 className="section-title">Related News</h2>
+                      <p className="section-subtitle">More from {getCategoryName(blog.category)}</p>
                     </div>
-                  </Suspense>
-                </div>
+                    <Suspense fallback={<LoadingSkeleton />}>
+                      <div className="sidebar-related-list">
+                        {relatedBlogs.map((relatedBlog) => (
+                          <BlogCard key={relatedBlog._id} blog={relatedBlog} />
+                        ))}
+                      </div>
+                    </Suspense>
+                  </div>
+                ) : null}
               </aside>
             )}
           </div>

@@ -6,6 +6,8 @@ import Blog from "@/models/Blog";
 import { Suspense } from "react";
 import "./categories.css";
 
+export const dynamic = "force-dynamic";
+
 // Loading skeleton component
 function LoadingSkeleton() {
   return (

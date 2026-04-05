@@ -1,5 +1,7 @@
 import mongoose from "mongoose";
 import slugify from "slugify";
+import { sendBlogNotification } from "@/lib/push-notifications";
+import { notifySearchEnginesOfUpdate } from "@/lib/search-indexing";
 
 const BlogSchema = new mongoose.Schema({
   author: {
@@ -27,7 +29,7 @@ const BlogSchema = new mongoose.Schema({
     type: String,
     required: [true, "Content is required"],
     minlength: [10, "Content must be at least 10 characters"],
-    maxlength: [10000, "Content is too long"]
+    maxlength: [50000, "Content is too long"]
   },
   category: {
     type: String,
@@ -104,23 +106,76 @@ BlogSchema.pre("validate", async function () {
   }
 });
 
+BlogSchema.pre("save", function () {
+  this.$locals.wasNew = this.isNew;
+  this.$locals.shouldSendPush =
+    this.isNew ||
+    this.isModified("title") ||
+    this.isModified("content") ||
+    this.isModified("category") ||
+    this.isModified("image") ||
+    this.isModified("thumbnail") ||
+    this.isModified("publishedAt");
+
+  this.$locals.shouldNotifyIndexing =
+    this.isNew ||
+    this.isModified("title") ||
+    this.isModified("content") ||
+    this.isModified("category") ||
+    this.isModified("slug") ||
+    this.isModified("publishedAt");
+
+  this.$locals.pushAction = this.isNew ? "published" : "updated";
+});
+
 
 // ✅ POST SAVE (NO CHANGE NEEDED)
 BlogSchema.post("save", async function (doc) {
-  if (doc.isNew) {
+  if (doc?.$locals?.shouldSendPush) {
     try {
-      await fetch(
-        "https://www.google.com/ping?sitemap=https://news.ezydigital.in/sitemap.xml"
-      );
+      await sendBlogNotification(doc.toObject ? doc.toObject() : doc, doc.$locals.pushAction);
     } catch (e) {
-      console.error("Google sitemap ping failed", e);
+      console.error("Push notification send failed", e);
     }
+  }
+
+  if (doc?.$locals?.shouldNotifyIndexing) {
+    await notifySearchEnginesOfUpdate(doc.toObject ? doc.toObject() : doc);
+  }
+});
+
+BlogSchema.post("findOneAndUpdate", async function (doc) {
+  if (!doc) return;
+
+  const update = this.getUpdate() || {};
+  const changedFields = {
+    ...update,
+    ...(update.$set || {}),
+  };
+
+  const shouldSendPush = ["title", "content", "category", "image", "thumbnail", "publishedAt", "slug"]
+    .some((field) => Object.prototype.hasOwnProperty.call(changedFields, field));
+
+  if (!shouldSendPush) return;
+
+  try {
+    await sendBlogNotification(doc.toObject ? doc.toObject() : doc, "updated");
+  } catch (error) {
+    console.error("Push notification send failed after update", error);
+  }
+
+  try {
+    await notifySearchEnginesOfUpdate(doc.toObject ? doc.toObject() : doc);
+  } catch (error) {
+    console.error("Search indexing notification failed after update", error);
   }
 });
 
 
 // ✅ INDEX
 BlogSchema.index({ title: 1, source: 1 }, { unique: true, sparse: true });
+BlogSchema.index({ publishedAt: -1, createdAt: -1 });
+BlogSchema.index({ updatedAt: -1, publishedAt: -1, createdAt: -1 });
 
 
 // ✅ EXPORT

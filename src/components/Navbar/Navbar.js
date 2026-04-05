@@ -3,6 +3,8 @@
 import { useState, useEffect } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { generateBlogUrlFromBlog } from "@/utils/slugify";
+import PushNotificationButton from "@/components/PushNotificationButton/PushNotificationButton";
 import "./navbar.css";
 
 const navLinks = [
@@ -14,9 +16,41 @@ const navLinks = [
   { href: "/category/sports", label: "Sports" },
 ];
 
-export default function Navbar() {
+function writeGoogleTranslateCookie(value, maxAge = 31536000) {
+  const hostname = window.location.hostname;
+  const parts = hostname.split(".");
+  const rootDomain =
+    parts.length > 2 ? `.${parts.slice(-2).join(".")}` : `.${hostname}`;
+
+  document.cookie = `googtrans=${value};path=/;max-age=${maxAge}`;
+  document.cookie = `googtrans=${value};domain=${hostname};path=/;max-age=${maxAge}`;
+  document.cookie = `googtrans=${value};domain=${rootDomain};path=/;max-age=${maxAge}`;
+}
+
+function clearGoogleTranslateCookie() {
+  writeGoogleTranslateCookie("", 0);
+}
+
+function formatTickerDate(dateString) {
+  if (!dateString) return "";
+
+  return new Date(dateString).toLocaleDateString("en-IN", {
+    day: "numeric",
+    month: "short",
+  });
+}
+
+export default function Navbar({ latestHeadlines = [] }) {
   const [isOpen, setIsOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
+  const [language, setLanguage] = useState(() => {
+    if (typeof window === "undefined") {
+      return "en";
+    }
+
+    const savedLanguage = window.localStorage.getItem("site-language");
+    return savedLanguage === "hi" ? "hi" : "en";
+  });
   const pathname = usePathname();
 
   useEffect(() => {
@@ -32,15 +66,99 @@ export default function Navbar() {
     };
   }, [isOpen]);
 
+  useEffect(() => {
+    window.googleTranslateElementInit = () => {
+      if (!window.google?.translate?.TranslateElement) {
+        return;
+      }
+
+      new window.google.translate.TranslateElement(
+        {
+          pageLanguage: "en",
+          includedLanguages: "en,hi",
+          autoDisplay: false,
+        },
+        "google_translate_element"
+      );
+    };
+
+    if (!document.getElementById("google-translate-script")) {
+      const script = document.createElement("script");
+      script.id = "google-translate-script";
+      script.src = "//translate.google.com/translate_a/element.js?cb=googleTranslateElementInit";
+      script.async = true;
+      document.body.appendChild(script);
+    } else if (window.google?.translate?.TranslateElement) {
+      window.googleTranslateElementInit?.();
+    }
+  }, []);
+
+  useEffect(() => {
+    if (typeof window === "undefined") {
+      return;
+    }
+
+    if (language === "hi") {
+      writeGoogleTranslateCookie("/en/hi");
+    } else {
+      clearGoogleTranslateCookie();
+    }
+  }, [language]);
+
+  const applyLanguage = (nextLanguage) => {
+    if (nextLanguage === language) {
+      return;
+    }
+
+    setLanguage(nextLanguage);
+    window.localStorage.setItem("site-language", nextLanguage);
+
+    if (nextLanguage === "hi") {
+      writeGoogleTranslateCookie("/en/hi");
+    } else {
+      clearGoogleTranslateCookie();
+    }
+
+    window.location.reload();
+  };
+
   const isActive = (href) => (href === "/" ? pathname === "/" : pathname.startsWith(href));
 
   return (
     <>
+      <PushNotificationButton />
+
       <nav className={`navbar ${isScrolled ? "navbar-scrolled" : ""}`}>
         <div className="top-strip">
           <div className="container top-strip-inner">
-            <span>Breaking headlines, India updates, world coverage and market moves.</span>
-            <span>Red theme newsroom experience</span>
+            <div className="live-pill">
+              <span className="live-dot"></span>
+              <span>Live</span>
+            </div>
+
+            <div className="top-strip-ticker" aria-label="Latest headlines">
+              <div className="top-strip-track">
+                {latestHeadlines.length
+                  ? [...latestHeadlines, ...latestHeadlines].map((headline, index) => (
+                      <Link
+                        key={`${headline._id || headline.slug || headline.title}-${index}`}
+                        href={generateBlogUrlFromBlog(headline)}
+                        className="ticker-link"
+                      >
+                        <span className="ticker-tag">Latest</span>
+                        <span className="ticker-title">{headline.title}</span>
+                        <span className="ticker-date">
+                          {formatTickerDate(headline.updatedAt || headline.publishedAt || headline.createdAt)}
+                        </span>
+                      </Link>
+                    ))
+                  : (
+                    <span className="ticker-fallback">
+                      Breaking headlines, India updates, world coverage and market moves.
+                    </span>
+                  )}
+              </div>
+            </div>
           </div>
         </div>
 
@@ -66,13 +184,23 @@ export default function Navbar() {
           </div>
 
           <div className="navbar-actions">
-            <button className="search-btn" aria-label="Search news">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
-                <circle cx="11" cy="11" r="7" stroke="currentColor" strokeWidth="1.8" />
-                <path d="M20 20L17 17" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
-              </svg>
-            </button>
-
+            <div className="language-toggle" aria-label="Language switcher">
+              <button
+                type="button"
+                className={`language-btn ${language === "en" ? "active" : ""}`}
+                onClick={() => applyLanguage("en")}
+              >
+                Hinglish
+              </button>
+              <button
+                type="button"
+                className={`language-btn ${language === "hi" ? "active" : ""}`}
+                onClick={() => applyLanguage("hi")}
+              >
+                Hindi
+              </button>
+            </div>
+            <PushNotificationButton />
             <button
               className={`mobile-menu-btn ${isOpen ? "active" : ""}`}
               onClick={() => setIsOpen(!isOpen)}
@@ -100,6 +228,23 @@ export default function Navbar() {
         </div>
 
         <div className="mobile-nav-links">
+          <PushNotificationButton className="mobile-push-btn" />
+          <div className="mobile-language-toggle">
+            <button
+              type="button"
+              className={`mobile-language-btn ${language === "en" ? "active" : ""}`}
+              onClick={() => applyLanguage("en")}
+            >
+              Hinglish
+            </button>
+            <button
+              type="button"
+              className={`mobile-language-btn ${language === "hi" ? "active" : ""}`}
+              onClick={() => applyLanguage("hi")}
+            >
+              Hindi
+            </button>
+          </div>
           {navLinks.map((link) => (
             <Link
               key={link.href}
@@ -112,6 +257,8 @@ export default function Navbar() {
           ))}
         </div>
       </div>
+
+      <div id="google_translate_element" className="google-translate-anchor" />
     </>
   );
 }

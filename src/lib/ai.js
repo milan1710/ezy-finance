@@ -26,8 +26,136 @@ function sanitizeTitle(title = "") {
     .trim();
 }
 
+function escapeHtml(value = "") {
+  return value
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
+function getCurrentYear() {
+  return new Date().getUTCFullYear().toString();
+}
+
+function stripHtmlTags(value = "") {
+  return value.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
+}
+
+function normalizeTitleForCompare(value = "") {
+  return sanitizeTitle(value)
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+function isTooSimilarTitle(candidate = "", sourceTitle = "") {
+  const normalizedCandidate = normalizeTitleForCompare(candidate);
+  const normalizedSource = normalizeTitleForCompare(sourceTitle);
+
+  if (!normalizedCandidate || !normalizedSource) {
+    return false;
+  }
+
+  if (normalizedCandidate === normalizedSource) {
+    return true;
+  }
+
+  const candidateWords = normalizedCandidate.split(" ").filter(Boolean);
+  const sourceWords = new Set(normalizedSource.split(" ").filter(Boolean));
+  const commonWords = candidateWords.filter((word) => sourceWords.has(word)).length;
+  const overlapRatio = commonWords / Math.max(candidateWords.length, 1);
+
+  return overlapRatio >= 0.85;
+}
+
+function sourceMentionsYear(sourceText = "", year = "") {
+  if (!year) {
+    return false;
+  }
+
+  const yearPattern = new RegExp(`\\b${year}\\b`);
+  return yearPattern.test(sourceText);
+}
+
+function normalizeYearMentions(text = "", { sourceText = "", currentYear = getCurrentYear() } = {}) {
+  if (!text) {
+    return text;
+  }
+
+  if (currentYear === "2024") {
+    return text;
+  }
+
+  if (sourceMentionsYear(sourceText, "2024")) {
+    return text;
+  }
+
+  return text.replace(/\b2024\b/g, currentYear);
+}
+
+function extractNumericTokens(text = "") {
+  const matches = text.match(/\b\d[\d,./:-]*%?\b/g);
+  return new Set((matches || []).map((token) => token.trim()).filter(Boolean));
+}
+
+function extractMonthDateTokens(text = "") {
+  const matches = text.match(
+    /\b(?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|jun(?:e)?|jul(?:y)?|aug(?:ust)?|sep(?:t(?:ember)?)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\s+\d{1,2}(?:,\s*\d{4})?\b/gi
+  );
+
+  return new Set((matches || []).map((token) => token.toLowerCase().replace(/\s+/g, " ").trim()));
+}
+
+function getUnsupportedFigureDetails(content = "", sourceText = "") {
+  const contentText = getPlainText(content);
+  const sourceFigures = extractNumericTokens(sourceText);
+  const contentFigures = extractNumericTokens(contentText);
+  const unsupportedFigures = [...contentFigures].filter((token) => !sourceFigures.has(token));
+
+  const sourceDates = extractMonthDateTokens(sourceText);
+  const contentDates = extractMonthDateTokens(contentText);
+  const unsupportedDates = [...contentDates].filter((token) => !sourceDates.has(token));
+
+  return {
+    hasUnsupportedFigures: unsupportedFigures.length > 0 || unsupportedDates.length > 0,
+    unsupportedFigures,
+    unsupportedDates,
+  };
+}
+
+function buildFigureSafetyInstructions(sourceText = "") {
+  const numericTokens = [...extractNumericTokens(sourceText)];
+  const monthDateTokens = [...extractMonthDateTokens(sourceText)];
+
+  return `FACT SAFETY RULES:
+- Source title aur summary ke bahar ka koi bhi fact add mat karo
+- Koi bhi number, score, runs, wickets, seats, votes, percentage, money figure, year, date, time ya count invent mat karo
+- Agar exact figure source me nahi diya gaya hai, toh clearly likho: "source me exact figure share nahi ki gayi"
+- Agar exact date source me nahi di gayi hai, toh clearly likho: "source me exact date mention nahi hai"
+- Jitna data mila hai sirf utna hi explain karo
+- Missing info ko guess, estimate, assume, calculate ya fill mat karo
+- Agar stats ya timeline incomplete hai, toh usko incomplete hi batao
+- Allowed exact numeric tokens from source: ${numericTokens.length ? numericTokens.join(", ") : "none"}
+- Allowed exact month/date mentions from source: ${monthDateTokens.length ? monthDateTokens.join(", ") : "none"}`;
+}
+
 function normalizeArticleHtml(content, fallbackTitle, fallbackDescription) {
   let html = stripUnsafeTags(stripCodeFences(content));
+
+  // 🚀 FIX: Remove anything before <article>
+  const articleStart = html.search(/<article[\s>]/i);
+  if (articleStart !== -1) {
+    html = html.substring(articleStart);
+  }
+
+  // 🚀 FIX: Remove anything after </article>
+  const articleEnd = html.search(/<\/article>/i);
+  if (articleEnd !== -1) {
+    html = html.substring(0, articleEnd + 10);
+  }
 
   if (!html) {
     return `<article><h1>${fallbackTitle}</h1><p>${fallbackDescription}</p></article>`;
@@ -48,6 +176,58 @@ function normalizeArticleHtml(content, fallbackTitle, fallbackDescription) {
   }
 
   return html;
+}
+
+function buildStrictFallbackArticle({ title, description, sourceUrl = "#" }) {
+  const safeTitle = escapeHtml(title || "Latest News Update");
+  const safeDescription = escapeHtml(description || safeTitle);
+  const safeSourceUrl = sourceUrl || "#";
+
+  return ensureArticleEndsClean(
+    ensureSourceSection(
+      ensureReadyToGrowSection(
+        `<article>
+          <h1>${safeTitle}</h1>
+          <p>${safeDescription}</p>
+          <section>
+            <h2>Breaking News Details</h2>
+            <p>${safeDescription}</p>
+            <p>Is update me hum sirf wahi information explain kar rahe hain jo source title aur summary me directly di gayi hai.</p>
+          </section>
+          <section>
+            <h2>Kya Hua Tha (Full Story)</h2>
+            <p>Source ke basis par jo development saamne aayi hai usko simple aur clear tareeke se summarize kiya gaya hai.</p>
+            <p>Jahan exact figure, date, runs, score ya kisi specific count ki detail source me nahi di gayi, wahan usko guess nahi kiya gaya hai.</p>
+          </section>
+          <section>
+            <h2>Key Highlights</h2>
+            <ul>
+              <li>Article me sirf source-based information use ki gayi hai.</li>
+              <li>Koi extra number ya date apni taraf se add nahi ki gayi hai.</li>
+              <li>Missing details ko clearly missing context ke roop me treat kiya gaya hai.</li>
+            </ul>
+          </section>
+          <section>
+            <h2>Iska Impact Kya Hoga</h2>
+            <p>Is tarah ki story ko samajhne ke liye source me jo context available hai wahi sabse important base hota hai.</p>
+            <p>Aage aur verified update aane par picture aur clear ho sakti hai, lekin abhi ke liye sirf available information ko hi explain kiya jana chahiye.</p>
+          </section>
+          <section>
+            <h2>Conclusion</h2>
+            <p>Yeh article available source context ko bina guesswork ke explain karta hai, taaki reader ko clean aur factual summary mile.</p>
+          </section>
+        </article>`,
+      ),
+      safeSourceUrl
+    )
+  );
+}
+
+function extractArticleTitle(content = "", fallbackTitle = "") {
+  const titleMatch = content.match(/<h1[^>]*>([\s\S]*?)<\/h1>/i);
+  const extractedTitle = sanitizeTitle(stripHtmlTags(titleMatch?.[1] || ""));
+
+  return extractedTitle || fallbackTitle;
 }
 
 function hasRequiredStructure(content = "") {
@@ -165,7 +345,41 @@ async function callAiChat(apiUrl, apiKey, messages, timeoutMs = 90000) {
   }
 }
 
+function buildTitlePrompt({ title, description, category }) {
+  const currentYear = getCurrentYear();
+  const sourceContext = `${title} ${description || title}`;
+
+  return `Tum ek Hindi-English news editor ho.
+
+TASK:
+- Neeche diye gaye English/source title ko Hinglish me rewrite karo
+- SEO friendly aur human readable headline banao
+- Headline factual honi chahiye, clickbait nahi
+- Proper nouns jaise Google, Android, Modi waise hi reh sakte hain
+- Headline source title ki exact copy nahi honi chahiye
+- Headline me Roman Hindi/Hinglish dominant honi chahiye, pure English line nahi
+- Output ONLY ek single line title do
+- Quotes, markdown, explanation ya label mat do
+- Maximum 85 characters
+- Title natural Hinglish me hona chahiye, pure English headline nahi
+- Agar year mention karna zaroori ho, toh current year ${currentYear} hi use karo
+- Kabhi bhi default se 2024 mat likho jab tak source me explicitly 2024 na diya ho
+${buildFigureSafetyInstructions(sourceContext)}
+
+SOURCE TITLE:
+${title}
+
+SUMMARY:
+${description || title}
+
+CATEGORY:
+${category || "General"}`;
+}
+
 function buildExpansionPrompt({ title, description, sourceUrl, category, currentHtml, currentWordCount }) {
+  const currentYear = getCurrentYear();
+  const sourceContext = `${title} ${description || title}`;
+
   return `Neeche diya gaya article structure sahi hai lekin words kam hain.
 
 TASK:
@@ -174,7 +388,11 @@ TASK:
 - Existing HTML structure ko maintain karo
 - Same facts aur same source context rakho
 - Har section me zyada useful detail add karo
+- Agar source me exact figure/date/score/runs nahi hai, toh usko invent nahi karna; uski missing context ko simple language me explain karna
 - Output ONLY clean HTML article do
+- Agar year mention karna zaroori ho, toh ${currentYear} use karo
+- 2024 tabhi use karo jab source me explicitly 2024 ho
+${buildFigureSafetyInstructions(sourceContext)}
 
 TITLE:
 ${title}
@@ -195,17 +413,31 @@ CURRENT HTML:
 ${currentHtml}`;
 }
 
-function buildPrompt({ title, description, sourceUrl, category }) {
+function buildPrompt({ sourceTitle, articleTitle, description, sourceUrl, category }) {
+  const currentYear = getCurrentYear();
+  const sourceContext = `${sourceTitle} ${description || sourceTitle}`;
+
   return `Write a detailed SEO optimized Hinglish news article.
 
-TOPIC:
-${title}
+SOURCE TOPIC:
+${sourceTitle}
+
+USE THIS EXACT H1 TITLE:
+${articleTitle}
 
 SUMMARY:
-${description || title}
+${description || sourceTitle}
 
 CATEGORY:
+CATEGORY (STRICT - DO NOT CHANGE):
 ${category || "General"}
+
+IMPORTANT:
+- Tumhe EXACT isi category ko follow karna hai
+- Category guess nahi karni
+- Category change nahi karni
+- <h1> me EXACT provided Hinglish title hi use karna hai
+- English RSS/source title ko as-it-is copy nahi karna
 
 SOURCE_URL:
 ${sourceUrl}
@@ -213,11 +445,18 @@ ${sourceUrl}
 STRICT REQUIREMENTS:
 - 1000 to 1200 words
 - Hinglish only (Hindi in English letters)
-- Human readable Indian news tone
+- Roman Hindi dominant Indian news tone
 - No pure English paragraphs
+- English sirf brand names, company names, places, product names, ya unavoidable finance/tech terms ke liye use karo
+- Har section me Hindi tone natural rehni chahiye
 - No robotic AI tone
 - No fake claims
 - No date or time generation inside content
+- Use ONLY source title + summary based facts
+- Agar source me exact figure/date/score/runs/count nahi hai, toh usko invent nahi karna
+- Missing figure ko clearly source-missing batao
+- Agar year mention karna zaroori ho, toh current year ${currentYear} use karo
+- 2024 ya kisi bhi purane saal ko default se mat likho jab tak source me wahi year explicitly na ho
 - Keyword naturally use karo title, intro aur H2 headings me
 - Paragraphs short aur readable hone chahiye
 - Output ONLY clean HTML
@@ -280,55 +519,61 @@ IMPORTANT:
 - Internal links naturally fit hone chahiye, spam nahi
 - Source link me exactly NDTV source URL use karo
 - Output ka first tag <article> aur last tag </article> hona chahiye
-- Headline factual ho, clickbait nahi`;
+- Headline factual ho, clickbait nahi
+${buildFigureSafetyInstructions(sourceContext)}`;
 }
 
 async function generateSeoArticle({ title, description, sourceUrl = "#", category = "General", debug = false }) {
   const apiKey = process.env.AI_API_KEY;
   const apiUrl = process.env.AI_API_URL;
 
-  const safeTitle = sanitizeTitle(title || "Latest News Update");
-  const safeDescription = sanitizeTitle(description || safeTitle);
+  const safeSourceTitle = sanitizeTitle(title || "Latest News Update");
+  const safeDescription = sanitizeTitle(description || safeSourceTitle);
+  const sourceContext = `${safeSourceTitle} ${safeDescription}`;
+  let articleTitle = safeSourceTitle;
+  const strictFallbackHtml = buildStrictFallbackArticle({
+    title: articleTitle,
+    description: safeDescription,
+    sourceUrl,
+  });
 
-  const fallbackHtml = ensureArticleEndsClean(
-    ensureSourceSection(
-      ensureReadyToGrowSection(
-        `<article>
-          <h1>${safeTitle}</h1>
-          <p>${safeDescription}</p>
-          <section>
-            <h2>Breaking News Details</h2>
-            <p>${safeDescription}</p>
-          </section>
-          <section>
-            <h2>Kya Hua Tha (Full Story)</h2>
-            <p>Is story ki detailed jaankari source update ke basis par cover ki gayi hai.</p>
-          </section>
-          <section>
-            <h2>Key Highlights</h2>
-            <ul>
-              <li>Yeh ek fresh news development hai.</li>
-              <li>Isme source-based context diya gaya hai.</li>
-              <li>Reader ke liye summary readable format me rakhi gayi hai.</li>
-            </ul>
-          </section>
-          <section>
-            <h2>Iska Impact Kya Hoga</h2>
-            <p>Is development ka direct asar public discussion aur related sector par pad sakta hai.</p>
-          </section>
-          <section>
-            <h2>Conclusion</h2>
-            <p>Jaise hi aur update aayegi, is story ko aur context ke saath samjha ja sakta hai.</p>
-          </section>
-        </article>`,
-      ),
-      sourceUrl
-    )
-  );
+  if (apiKey && apiUrl) {
+    try {
+      const rawTitle = await callAiChat(apiUrl, apiKey, [
+        {
+          role: "system",
+          content: "You rewrite English news headlines into natural Roman Hindi dominant Hinglish headlines. Return only one clean title line.",
+        },
+        {
+          role: "user",
+          content: buildTitlePrompt({
+            title: safeSourceTitle,
+            description: safeDescription,
+            category,
+          }),
+        },
+      ], 30000);
+
+      const cleanedTitle = sanitizeTitle(stripHtmlTags(rawTitle));
+      const normalizedTitle = normalizeYearMentions(cleanedTitle, {
+        sourceText: sourceContext,
+      });
+
+      if (normalizedTitle && !isTooSimilarTitle(normalizedTitle, safeSourceTitle)) {
+        articleTitle = normalizedTitle;
+      }
+    } catch (error) {
+      if (debug) {
+        console.error("[AI] Title generation error", error);
+      }
+    }
+  }
+
+  let fallbackHtml = strictFallbackHtml;
 
   if (!apiKey || !apiUrl) {
     return {
-      title: safeTitle,
+      title: articleTitle,
       content: fallbackHtml,
     };
   }
@@ -340,12 +585,13 @@ async function generateSeoArticle({ title, description, sourceUrl = "#", categor
       const rawContent = await callAiChat(apiUrl, apiKey, [
         {
           role: "system",
-          content: "You are a senior SEO news writer for a Hindi-English news site. Return only clean HTML.",
+          content: "You are a senior SEO news writer for a Hinglish news site. Write in Roman Hindi dominant Hinglish and return only clean HTML.",
         },
         {
           role: "user",
           content: buildPrompt({
-            title: safeTitle,
+            sourceTitle: safeSourceTitle,
+            articleTitle,
             description: safeDescription,
             sourceUrl,
             category,
@@ -353,10 +599,36 @@ async function generateSeoArticle({ title, description, sourceUrl = "#", categor
         },
       ]);
 
-      let normalized = normalizeArticleHtml(rawContent, safeTitle, safeDescription);
+      const extractedTitle = extractArticleTitle(rawContent, articleTitle);
+      const normalizedExtractedTitle = normalizeYearMentions(extractedTitle, {
+        sourceText: sourceContext,
+      });
+
+      if (normalizedExtractedTitle && !isTooSimilarTitle(normalizedExtractedTitle, safeSourceTitle)) {
+        articleTitle = normalizedExtractedTitle;
+        fallbackHtml = buildStrictFallbackArticle({
+          title: articleTitle,
+          description: safeDescription,
+          sourceUrl,
+        });
+      }
+
+      let normalized = normalizeArticleHtml(rawContent, articleTitle, safeDescription);
+      normalized = normalizeYearMentions(normalized, {
+        sourceText: sourceContext,
+      });
       normalized = ensureReadyToGrowSection(normalized);
       normalized = ensureSourceSection(normalized, sourceUrl);
       normalized = ensureArticleEndsClean(normalized);
+
+      const figureCheck = getUnsupportedFigureDetails(normalized, sourceContext);
+      if (figureCheck.hasUnsupportedFigures) {
+        if (debug) {
+          console.warn("[AI] Unsupported figures detected in initial generation", figureCheck);
+        }
+        bestContent = fallbackHtml;
+        continue;
+      }
 
       let finalContent = normalized;
       let wordCount = getWordCount(finalContent);
@@ -364,14 +636,14 @@ async function generateSeoArticle({ title, description, sourceUrl = "#", categor
 
       if (structureOk && wordCount < 1000) {
         const expandedContent = await callAiChat(apiUrl, apiKey, [
-          {
-            role: "system",
-            content: "You are a senior SEO news writer. Expand the article while preserving HTML structure. Return only clean HTML.",
+        {
+          role: "system",
+          content: "You are a senior SEO news writer. Expand the article in Roman Hindi dominant Hinglish while preserving HTML structure. Return only clean HTML.",
           },
           {
             role: "user",
             content: buildExpansionPrompt({
-              title: safeTitle,
+              title: articleTitle,
               description: safeDescription,
               sourceUrl,
               category,
@@ -382,24 +654,48 @@ async function generateSeoArticle({ title, description, sourceUrl = "#", categor
         ], 90000);
 
         if (expandedContent) {
-          finalContent = normalizeArticleHtml(expandedContent, safeTitle, safeDescription);
+          finalContent = normalizeArticleHtml(expandedContent, articleTitle, safeDescription);
+          finalContent = normalizeYearMentions(finalContent, {
+            sourceText: sourceContext,
+          });
           finalContent = ensureReadyToGrowSection(finalContent);
           finalContent = ensureSourceSection(finalContent, sourceUrl);
           finalContent = ensureArticleEndsClean(finalContent);
           wordCount = getWordCount(finalContent);
+
+          const expandedFigureCheck = getUnsupportedFigureDetails(finalContent, sourceContext);
+          if (expandedFigureCheck.hasUnsupportedFigures) {
+            if (debug) {
+              console.warn("[AI] Unsupported figures detected in expansion", expandedFigureCheck);
+            }
+            finalContent = fallbackHtml;
+            wordCount = getWordCount(finalContent);
+          }
         }
       }
 
       if (wordCount < 1000 && structureOk) {
         finalContent = expandShortArticleLocally(finalContent, {
-          title: safeTitle,
+          title: articleTitle,
           description: safeDescription,
           category,
           sourceUrl,
         });
+        finalContent = normalizeYearMentions(finalContent, {
+          sourceText: sourceContext,
+        });
         finalContent = ensureReadyToGrowSection(finalContent);
         finalContent = ensureSourceSection(finalContent, sourceUrl);
         finalContent = ensureArticleEndsClean(finalContent);
+        wordCount = getWordCount(finalContent);
+      }
+
+      const finalFigureCheck = getUnsupportedFigureDetails(finalContent, sourceContext);
+      if (finalFigureCheck.hasUnsupportedFigures) {
+        if (debug) {
+          console.warn("[AI] Unsupported figures detected in final content", finalFigureCheck);
+        }
+        finalContent = fallbackHtml;
         wordCount = getWordCount(finalContent);
       }
 
@@ -409,7 +705,7 @@ async function generateSeoArticle({ title, description, sourceUrl = "#", categor
 
       if (wordCount >= 1000 && wordCount <= 1250 && finalStructureOk) {
         return {
-          title: safeTitle,
+          title: articleTitle,
           content: finalContent,
         };
       }
@@ -429,7 +725,7 @@ async function generateSeoArticle({ title, description, sourceUrl = "#", categor
   }
 
   return {
-    title: safeTitle,
+    title: articleTitle,
     content: bestContent,
   };
 }

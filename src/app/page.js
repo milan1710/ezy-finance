@@ -2,8 +2,14 @@ import BlogCard from "@/components/BlogCard/BlogCard";
 import { Suspense } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import AdsterraBanner from "@/components/Ads/AdsterraBanner";
+import SmartLinkCard from "@/components/Ads/SmartLinkCard";
+import { ADSTERRA_EXTRAS, ADSTERRA_PLACEMENT_MAP, isAdPlacementEnabled } from "@/lib/ad-settings";
+import { getAdSettings } from "@/lib/ad-settings-server";
 import { generateBlogUrlFromBlog, getCategoryName } from "@/utils/slugify";
 import "./homepage.css";
+
+export const dynamic = "force-dynamic";
 
 function LoadingSkeleton() {
   return (
@@ -79,7 +85,7 @@ export async function generateMetadata() {
   };
 }
 
-function FeaturedPanel({ main, side }) {
+function FeaturedPanel({ main, side, adSettings }) {
   if (!main) return null;
 
   return (
@@ -115,6 +121,16 @@ function FeaturedPanel({ main, side }) {
           </div>
         </Link>
 
+        {isAdPlacementEnabled(adSettings, "homepageInline300x250") ? (
+          <div className="homepage-hero-mobile-ad">
+            <AdsterraBanner
+              placement={ADSTERRA_PLACEMENT_MAP.homepageInline300x250}
+              wrapperClassName="homepage-banner-ad"
+              viewport="mobile"
+            />
+          </div>
+        ) : null}
+
         <div className="featured-side-list">
           {side.map((blog, index) => (
             <Link key={blog._id} href={generateBlogUrlFromBlog(blog)} className="featured-side-card">
@@ -140,6 +156,18 @@ function FeaturedPanel({ main, side }) {
           ))}
         </div>
       </div>
+
+      {isAdPlacementEnabled(adSettings, "desktopHeader728x90") ? (
+        <div className="homepage-top-ad-band">
+          <AdsterraBanner
+            placement={ADSTERRA_PLACEMENT_MAP.desktopHeader728x90}
+            slotClassName="ad-slot-desktop"
+            wrapperClassName="homepage-banner-ad"
+            viewport="desktop"
+          />
+        </div>
+      ) : null}
+
     </section>
   );
 }
@@ -208,18 +236,29 @@ export default async function Home({ searchParams }) {
     .lean();
 
   const serializedBlogs = JSON.parse(JSON.stringify(blogs));
+  const adSettings = await getAdSettings();
   const { main, side, remaining } = getLeadBlogs(serializedBlogs);
   const trendingBlogs = serializedBlogs.slice(0, 5);
   const techBlogs = getSectionBlogs(serializedBlogs, "Tech");
   const businessBlogs = getSectionBlogs(serializedBlogs, "Business");
   const sportsBlogs = getSectionBlogs(serializedBlogs, "Sports");
+  const smartlinkConfig = ADSTERRA_EXTRAS.find((item) => item.id === "smartlink");
 
   return (
     <div className="homepage">
-      <FeaturedPanel main={main} side={side} />
+      <FeaturedPanel main={main} side={side} adSettings={adSettings} />
 
       <div className="container homepage-main-grid">
         <section className="homepage-primary">
+          {isAdPlacementEnabled(adSettings, "homepageInline300x250") ? (
+            <div className="homepage-inline-ad">
+              <AdsterraBanner
+                placement={ADSTERRA_PLACEMENT_MAP.homepageInline300x250}
+                viewport="desktop"
+              />
+            </div>
+          ) : null}
+
           <div className="section-heading compact">
             <div>
               <span className="eyebrow">Latest</span>
@@ -235,6 +274,16 @@ export default async function Home({ searchParams }) {
               ))}
             </div>
           </Suspense>
+
+          {isAdPlacementEnabled(adSettings, "homepageMid468x60") ? (
+            <div className="homepage-mid-ad">
+              <AdsterraBanner
+                placement={ADSTERRA_PLACEMENT_MAP.homepageMid468x60}
+                slotClassName="ad-slot-desktop"
+                viewport="desktop"
+              />
+            </div>
+          ) : null}
 
           {totalPages > 1 && (
             <div className="pagination">
@@ -261,7 +310,20 @@ export default async function Home({ searchParams }) {
           <CategorySection title="Sports" blogs={sportsBlogs} />
         </section>
 
-        <TrendingSidebar blogs={trendingBlogs} />
+        <div className="homepage-secondary-column">
+          <TrendingSidebar blogs={trendingBlogs} />
+          {isAdPlacementEnabled(adSettings, "homepageSidebar160x600") ? (
+            <AdsterraBanner
+              placement={ADSTERRA_PLACEMENT_MAP.homepageSidebar160x600}
+              slotClassName="ad-slot-desktop homepage-sidebar-ad-slot"
+              wrapperClassName="homepage-sidebar-ad"
+              viewport="desktop"
+            />
+          ) : null}
+          {adSettings.globalAdsEnabled && adSettings.smartlink ? (
+            <SmartLinkCard href={smartlinkConfig?.href} />
+          ) : null}
+        </div>
       </div>
     </div>
   );

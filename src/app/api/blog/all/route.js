@@ -8,10 +8,10 @@ export async function GET() {
     // Establish database connection
     await dbConnect();
 
-    // Fetch all blog posts, sorted by publishedAt in descending order
+    // Fetch all blog posts with the most recently updated item first
     const blogs = await Blog.find({})
-      .sort({ publishedAt: -1 })
-      .select('title slug image category publishedAt author createdAt');
+      .sort({ updatedAt: -1, publishedAt: -1, createdAt: -1 })
+      .select('title slug image category publishedAt updatedAt author createdAt');
 
     // Validate and sanitize blog data
     const sanitizedBlogs = blogs.map(blog => ({
@@ -27,6 +27,7 @@ export async function GET() {
         : null,
       createdAt: blog.createdAt || blog.publishedAt || new Date(),
       publishedAt: blog.publishedAt || new Date(),
+      updatedAt: blog.updatedAt || blog.publishedAt || blog.createdAt || new Date(),
       author: blog.author || 'Milan Soni'
     }));
 

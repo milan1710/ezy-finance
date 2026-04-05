@@ -1,7 +1,9 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  output: "standalone",
   compress: true,
   poweredByHeader: false,
+  deploymentId: process.env.DEPLOYMENT_VERSION,
   images: {
     formats: ["image/avif", "image/webp"],
     remotePatterns: [
@@ -26,6 +28,15 @@ const nextConfig = {
   async headers() {
     return [
       {
+        source: "/:path*{/}?",
+        headers: [
+          {
+            key: "X-Accel-Buffering",
+            value: "no",
+          },
+        ],
+      },
+      {
         source: "/sitemap.xml",
         headers: [
           {
@@ -40,6 +51,15 @@ const nextConfig = {
           {
             key: "Content-Type",
             value: "text/plain",
+          },
+        ],
+      },
+      {
+        source: "/bing-indexnow-key.txt",
+        headers: [
+          {
+            key: "Content-Type",
+            value: "text/plain; charset=utf-8",
           },
         ],
       },

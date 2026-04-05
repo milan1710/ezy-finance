@@ -1,6 +1,7 @@
 import connectDB from "@/lib/mongodb";
 import Blog from "@/models/Blog";
 import Category from "@/models/Category";
+import { refreshIndexingSurfaces } from "@/lib/indexing-routes";
 import { slugify } from "@/utils/slugify";
 import { NextResponse } from "next/server";
 
@@ -47,6 +48,8 @@ export async function POST(request) {
       thumbnail: thumbnail || "/thumbnail/template.png",
       author: "Milan Soni",
     });
+
+    refreshIndexingSurfaces();
     
     return NextResponse.json({
       success: true,

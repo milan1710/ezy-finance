@@ -10,9 +10,11 @@ export async function GET() {
       title: 1,
       slug: 1,
       category: 1,
-      createdAt: 1
+      createdAt: 1,
+      updatedAt: 1,
+      publishedAt: 1,
     })
-      .sort({ createdAt: -1 })
+      .sort({ updatedAt: -1, publishedAt: -1, createdAt: -1 })
       .lean();
 
     // Format category to only include name and slug
@@ -23,7 +25,8 @@ export async function GET() {
         name: getCategoryName(post.category),
         slug: getCategorySlug(post.category)
       } : null,
-      createdAt: post.createdAt
+      createdAt: post.createdAt,
+      updatedAt: post.updatedAt,
     }));
 
     return NextResponse.json({ success: true, posts: formatted });

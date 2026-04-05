@@ -1,17 +1,12 @@
 import mongoose from "mongoose";
+import { getMongoDbUri } from "@/lib/config";
 
-const MONGODB_URI = process.env.MONGODB_URI;
 const shouldLogMongo = process.env.MONGODB_DEBUG === "true";
 
 function logMongo(...args) {
   if (shouldLogMongo) {
     console.log(...args);
   }
-}
-
-if (!MONGODB_URI) {
-  console.error("MONGODB_URI is not defined in .env.local");
-  throw new Error("Please define MONGODB_URI in .env.local");
 }
 
 let cached = global.mongoose;
@@ -21,6 +16,7 @@ if (!cached) {
 }
 
 async function connectDB() {
+  const mongoUri = getMongoDbUri();
   logMongo("Attempting MongoDB connection...");
 
   try {
@@ -31,7 +27,7 @@ async function connectDB() {
 
     if (!cached.promise) {
       cached.promise = mongoose
-        .connect(MONGODB_URI, {
+        .connect(mongoUri, {
           dbName: "ezy_news",
           serverSelectionTimeoutMS: 5000,
           socketTimeoutMS: 45000,

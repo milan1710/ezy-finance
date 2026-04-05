@@ -1,6 +1,12 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import {
+  ADSTERRA_BANNER_PLACEMENTS,
+  ADSTERRA_EXTRAS,
+  getDefaultAdSettings,
+} from "@/lib/ad-settings";
+import { getAllRssSources } from "@/lib/rss-sources";
 import "./admin.css";
 
 export default function AdminPage() {
@@ -15,6 +21,15 @@ export default function AdminPage() {
   const [categories, setCategories] = useState([]);
   const [categoryId, setCategoryId] = useState("");
   const [newCategory, setNewCategory] = useState("");
+  const [selectedRssSource, setSelectedRssSource] = useState(getAllRssSources()[0]?.key || "");
+  const [adSettings, setAdSettings] = useState(getDefaultAdSettings());
+  const [adsLoading, setAdsLoading] = useState(false);
+  const [adsSaving, setAdsSaving] = useState(false);
+  const [adsStatus, setAdsStatus] = useState("");
+  const [pushStats, setPushStats] = useState({
+    activeSubscribers: 0,
+    pushConfigured: false,
+  });
 
   // Login credentials
   const VALID_EMAIL = "kansaramilan1710@gmail.com";
@@ -51,6 +66,8 @@ export default function AdminPage() {
     if (isAuthenticated) {
       fetchBlogs();
       fetchCategories();
+      fetchAdSettings();
+      fetchPushStats();
     }
   }, [isAuthenticated]);
 
@@ -73,6 +90,89 @@ export default function AdminPage() {
       if (data.success) setCategories(data.categories || []);
     } catch (error) {
       console.error("Error fetching categories:", error);
+    }
+  };
+
+  const fetchAdSettings = async () => {
+    setAdsLoading(true);
+    setAdsStatus("");
+
+    try {
+      const res = await fetch("/api/admin/ads");
+      const data = await res.json();
+
+      if (data.success) {
+        setAdSettings(data.settings || getDefaultAdSettings());
+      } else {
+        setAdsStatus(data.error || "Failed to load ad settings");
+      }
+    } catch (error) {
+      console.error("Error fetching ad settings:", error);
+      setAdsStatus("Error loading ad settings");
+    } finally {
+      setAdsLoading(false);
+    }
+  };
+
+  const fetchPushStats = async () => {
+    try {
+      const res = await fetch("/api/admin/push-stats");
+      const data = await res.json();
+
+      if (data.success) {
+        setPushStats({
+          activeSubscribers: data.activeSubscribers || 0,
+          pushConfigured: Boolean(data.pushConfigured),
+        });
+      }
+    } catch (error) {
+      console.error("Error fetching push stats:", error);
+    }
+  };
+
+  const updatePlacementToggle = (placementId, enabled) => {
+    setAdSettings((prev) => ({
+      ...prev,
+      placements: {
+        ...prev.placements,
+        [placementId]: {
+          enabled,
+        },
+      },
+    }));
+  };
+
+  const updateExtraToggle = (key, enabled) => {
+    setAdSettings((prev) => ({
+      ...prev,
+      [key]: enabled,
+    }));
+  };
+
+  const saveAdSettings = async () => {
+    setAdsSaving(true);
+    setAdsStatus("");
+
+    try {
+      const res = await fetch("/api/admin/ads", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(adSettings),
+      });
+
+      const data = await res.json();
+
+      if (data.success) {
+        setAdSettings(data.settings || adSettings);
+        setAdsStatus("Ad settings saved successfully");
+      } else {
+        setAdsStatus(data.error || "Failed to save ad settings");
+      }
+    } catch (error) {
+      console.error("Error saving ad settings:", error);
+      setAdsStatus("Error saving ad settings");
+    } finally {
+      setAdsSaving(false);
     }
   };
 
@@ -239,17 +339,35 @@ export default function AdminPage() {
         {/* Generate News Section */}
         <div className="card generate-card">
           <h2>Generate News</h2>
+          <div className="form-group">
+            <label htmlFor="rss-source">RSS Source</label>
+            <select
+              id="rss-source"
+              value={selectedRssSource}
+              onChange={(e) => setSelectedRssSource(e.target.value)}
+            >
+              {getAllRssSources().map((source) => (
+                <option key={source.key} value={source.key}>
+                  {source.label}
+                </option>
+              ))}
+            </select>
+          </div>
           <button
             onClick={async () => {
               setLoading(true);
               try {
-                const res = await fetch("/api/auto-news", { method: "POST" });
+                const res = await fetch("/api/auto-news", {
+                  method: "POST",
+                  headers: { "Content-Type": "application/json" },
+                  body: JSON.stringify({ sourceKey: selectedRssSource }),
+                });
                 const data = await res.json();
                 if (data.success) {
-                  alert("News generated successfully ✅");
+                  alert(`News generated successfully from ${data?.source?.label || "selected RSS"} ✅`);
                   fetchBlogs();
                 } else {
-                  alert(data.error || "Failed to generate news");
+                  alert(data.error || data.message || "Failed to generate news");
                 }
               } catch (error) {
                 alert("Error generating news");
@@ -329,6 +447,112 @@ export default function AdminPage() {
                   {cat.name}
                 </span>
               ))}
+            </div>
+          </div>
+        </div>
+
+        <div className="card ads-card">
+          <div className="ads-card-header">
+            <div>
+              <h2>Ads Control</h2>
+              <p className="ads-card-note">
+                UX-safe defaults already selected hain. Yahan se full ads system ya specific property ko kabhi bhi on/off kar sakte hain.
+              </p>
+            </div>
+            <button onClick={saveAdSettings} className="add-category-btn ads-save-btn" disabled={adsLoading || adsSaving}>
+              {adsSaving ? "Saving..." : "Save Ads Settings"}
+            </button>
+          </div>
+
+          <div className="ads-master-toggle">
+            <div>
+              <h3>Master Ads Switch</h3>
+              <p>Isse pura Adsterra setup ek click me enable ya disable hoga.</p>
+            </div>
+            <label className="switch">
+              <input
+                type="checkbox"
+                checked={Boolean(adSettings.globalAdsEnabled)}
+                onChange={(e) => updateExtraToggle("globalAdsEnabled", e.target.checked)}
+              />
+              <span className="slider"></span>
+            </label>
+          </div>
+
+          <div className="ads-grid">
+            {ADSTERRA_BANNER_PLACEMENTS.map((placement) => (
+              <div key={placement.id} className="ads-item">
+                <div className="ads-item-copy">
+                  <h3>{placement.label}</h3>
+                  <p>{placement.description}</p>
+                  <span className="ads-meta">
+                    {placement.width}x{placement.height} • {placement.defaultEnabled ? "Recommended on" : "Recommended off"}
+                  </span>
+                </div>
+                <label className="switch">
+                  <input
+                    type="checkbox"
+                    checked={Boolean(adSettings.placements?.[placement.id]?.enabled)}
+                    onChange={(e) => updatePlacementToggle(placement.id, e.target.checked)}
+                  />
+                  <span className="slider"></span>
+                </label>
+              </div>
+            ))}
+
+            {ADSTERRA_EXTRAS.map((item) => (
+              <div key={item.id} className="ads-item ads-item-extra">
+                <div className="ads-item-copy">
+                  <h3>{item.label}</h3>
+                  <p>{item.description}</p>
+                  <span className="ads-meta">
+                    {item.defaultEnabled ? "Recommended on" : "Recommended off"}
+                  </span>
+                </div>
+                <label className="switch">
+                  <input
+                    type="checkbox"
+                    checked={Boolean(adSettings[item.id])}
+                    onChange={(e) => updateExtraToggle(item.id, e.target.checked)}
+                  />
+                  <span className="slider"></span>
+                </label>
+              </div>
+            ))}
+          </div>
+
+          <div className="ads-footnote">
+            <p>
+              Active strategy: desktop leaderboard + inline rectangles + single sticky mobile banner. Social Bar aur Smartlink intentionally optional rakhe gaye hain.
+            </p>
+            {adsLoading ? <span className="ads-status">Loading ad settings...</span> : null}
+            {adsStatus ? <span className="ads-status">{adsStatus}</span> : null}
+          </div>
+        </div>
+
+        <div className="card push-stats-card">
+          <div className="push-stats-header">
+            <div>
+              <h2>Push Notification Stats</h2>
+              <p className="ads-card-note">
+                Browser permission allow karne wale active subscribers ka live count.
+              </p>
+            </div>
+            <button onClick={fetchPushStats} className="logout-btn push-refresh-btn">
+              Refresh
+            </button>
+          </div>
+
+          <div className="push-stats-grid">
+            <div className="push-stat-tile">
+              <span className="push-stat-label">Active Subscribers</span>
+              <strong className="push-stat-value">{pushStats.activeSubscribers}</strong>
+            </div>
+            <div className="push-stat-tile">
+              <span className="push-stat-label">Push Config</span>
+              <strong className="push-stat-value">
+                {pushStats.pushConfigured ? "Enabled" : "Missing VAPID"}
+              </strong>
             </div>
           </div>
         </div>
